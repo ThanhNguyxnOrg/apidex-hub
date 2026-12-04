@@ -22,6 +22,7 @@
 | **Helium** | Helium is a global, distributed network of Hotspots that create public, long-... | No | ✅ | [Link](https://docs.helium.com/api/blockchain/introduction/) |
 | **Helius** | Solana infrastructure APIs for transactions, NFTs, and webhooks. | 🔑 ApiKey | ✅ | [Link](https://docs.helius.dev/) |
 | **Infura** | Scalable Ethereum, IPFS, and Web3 APIs. | 🔑 ApiKey | ✅ | [Link](https://docs.infura.io/) |
+| **Melega Space** | Read-only public beta API for Web3 project and market discovery. Reasonable non-commercial polling only; attribution to Melega Space required. | No | ✅ | [Endpoint](https://melega.space/api/public/platform/catalogue) · [Docs](https://melega.space/developers) |
 | **Nownodes** | Multi-chain RPC and blockchain access APIs. | 🔑 ApiKey | ✅ | [Link](https://nownodes.io/) |
 | **QuickNode** | Multi-chain RPC infrastructure and blockchain APIs. | 🔑 ApiKey | ✅ | [Link](https://www.quicknode.com/docs) |
 | **Solscan** | Solana data APIs for addresses, tokens, and transactions. | 🔑 ApiKey | ✅ | [Link](https://pro-api.solscan.io/pro-api-docs/v2.0) |
