@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-05T00:25:21.984290+00:00",
+    "generated_at": "2026-12-05T12:03:41.470531+00:00",
     "source": "README.md",
-    "total_apis": 4240,
+    "total_apis": 4241,
     "total_categories": 70,
-    "no_auth_count": 1572,
+    "no_auth_count": 1573,
     "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4149,
+    "https_count": 4150,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -16,7 +16,7 @@
       "id": "ai-llm-models",
       "emoji": "🤖",
       "name": "AI Models & LLM Providers",
-      "api_count": 102,
+      "api_count": 103,
       "apis": [
         {
           "name": "1ClickImpact (AI Energy)",
@@ -467,6 +467,15 @@
           "endpoint": "",
           "documentation_url": "https://docs.fireworks.ai/",
           "link": "https://docs.fireworks.ai/"
+        },
+        {
+          "name": "Free LLM API Hub",
+          "description": "Open dataset (MIT) of LLM API providers with free tiers or trial credits, each entry dated and sourced; JSON, CSV and llms.txt.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://freellmapihub.com/api/",
+          "link": "https://freellmapihub.com/api/"
         },
         {
           "name": "Fuzzy Text Search API",
