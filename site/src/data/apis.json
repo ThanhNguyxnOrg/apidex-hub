@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated_at": "2026-11-18T10:35:34.149418+00:00",
+    "generated_at": "2026-12-05T00:25:21.984290+00:00",
     "source": "README.md",
-    "total_apis": 4239,
+    "total_apis": 4240,
     "total_categories": 70,
-    "no_auth_count": 1571,
+    "no_auth_count": 1572,
     "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4148,
+    "https_count": 4149,
     "https_percentage": 98,
-    "api_endpoint_count": 1
+    "api_endpoint_count": 2
   },
   "categories": [
     {
@@ -3493,7 +3493,7 @@
       "id": "blockchain-web3",
       "emoji": "⛓️",
       "name": "Blockchain & Web3",
-      "api_count": 30,
+      "api_count": 31,
       "apis": [
         {
           "name": "Ankr RPC",
@@ -3764,6 +3764,15 @@
           "endpoint": "",
           "documentation_url": "https://docs.watchdata.io/",
           "link": "https://docs.watchdata.io/"
+        },
+        {
+          "name": "Melega Space",
+          "description": "Read-only public beta API for Web3 project and market discovery. Reasonable non-commercial polling only; attribution to Melega Space required.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "https://melega.space/api/public/platform/catalogue",
+          "documentation_url": "https://melega.space/developers",
+          "link": "https://melega.space/developers"
         }
       ]
     },
