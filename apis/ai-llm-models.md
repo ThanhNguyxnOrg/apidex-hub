@@ -52,6 +52,7 @@
 | **Face-api.js** | JavaScript API for face detection, recognition, and emotion analysis using TensorFlow.js. | No | ✅ | [Link](https://github.com/justadudewhohacks/face-api.js) |
 | **FastGPU API** | Live cloud GPU rental prices from marketplaces, neoclouds and hyperscalers, with the cheapest offer per GPU model, plus a workload matcher that ranks GPU setups with enough VRAM by cost. | No | ✅ | [Link](https://fastgpu.co/docs) |
 | **Fireworks AI** | Ultra-fast production-ready inference engine for state-of-the-art open-source LLMs. | 🔑 ApiKey | ✅ | [Link](https://docs.fireworks.ai/) |
+| **Free LLM API Hub** | Open dataset (MIT) of LLM API providers with free tiers or trial credits, each entry dated and sourced; JSON, CSV and llms.txt. | No | ✅ | [Link](https://freellmapihub.com/api/) |
 | **Fuzzy Text Search API** | The Fuzzy Text Search API finds close matches for user queries, handling typos and partial inputs to deliver relevant results quickly and accurately. | 🔑 ApiKey | ✅ | [Link](https://apyhub.com/utility/search-fuzzy-text) |
 | **Gandr** | Text to speech API for voice agents. One voice in 23 languages, every render watermarked. | 🔑 ApiKey | ✅ | [Link](https://gandr.ai) |
 | **Gladia** | Artificial intelligence API's. | 🔑 ApiKey | ✅ | [Link](https://docs.gladia.io) |
