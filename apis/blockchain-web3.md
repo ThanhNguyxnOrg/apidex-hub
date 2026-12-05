@@ -34,3 +34,6 @@
 | **Watchdata** | Multi-chain wallet, NFT, and node APIs. | 🔑 ApiKey | ✅ | [Link](https://docs.watchdata.io/) |
 [⬆ Back to Table of Contents](../README.md#table-of-contents)
 
+| API Name | Description | Auth | HTTPS | API Endpoint | Documentation |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Melega Space** | Read-only public beta API for Web3 project and market discovery. Reasonable non-commercial polling only; attribution to Melega Space required. | No | ✅ | [Endpoint](https://melega.space/api/public/platform/catalogue) | [Docs](https://melega.space/developers) |
