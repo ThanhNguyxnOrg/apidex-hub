@@ -78,6 +78,7 @@
 | **Klarna** | Payments. | 🔑 ApiKey | ✅ |  | [Docs](https://docs.klarna.com/api/) |
 | **KYC by kompany** | API Interface to retrieve company data and products from business registers | 🔑 ApiKey | ✅ |  | [Docs](https://kycapi.kompany.com) |
 | **LiquiLens** | Public-record bank and lender failure-risk evidence | No | ✅ |  | [Docs](https://liquilens.in/developers/) |
+| **MacroDial AI Knowledge API** | Anonymous product, methodology, module, and 47-factor metadata endpoints (/api/v1/ai/profile, methodology, modules, factors); live dashboard values and /api/v1/public/* are separate. | No | ✅ |  | [Docs](https://macrodial.org/ai-resources) |
 | **Marketstack** | Real-time, intraday and historical market data. | 🔑 ApiKey | ✅ |  | [Docs](https://marketstack.com/) |
 | **matchwire.win** | Matched prediction-market games across Kalshi, Polymarket US/Intl and Predict.fun | 🔑 ApiKey | ✅ |  | [Docs](https://matchwire.win/docs/) |
 | **Mboum** | Real-time Stock market and Options Data | 🔑 ApiKey | ✅ |  | [Docs](https://docs.mboum.com) |
