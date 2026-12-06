@@ -23,7 +23,7 @@
 | **FreeGeoIP** | Free geo ip information, no registration required. 15k/hour rate limit | No | ✅ | [Link](https://freegeoip.app/) |
 | **Gcore DNS** | Fast and resilient DNS hosting service by Gcore. Improve the performance and availability of your online business. | 🔑 ApiKey | ✅ | [Link](https://docs.gcore.com/dns) |
 | **Geolocated.io** | Free IP Geolocation API: 2000 daily lookups, multiple servers worldwide | 🔑 ApiKey | ✅ | [Link](https://geolocated.io/) |
-| **GimmeProxy** | Finds one recently checked third-party public proxy. 50 keyless lookups per IP per day. Availability and anonymity are not guaranteed. Users are responsible for traffic; resale, sublicensing and repackaging are prohibited. | No | ✅ | [Link](https://gimmeproxy.com/docs) |
+| **GimmeProxy** | Returns one recently checked public proxy per request. Free: 50 keyless requests/IP/day. Proxies are third-party and not controlled by GimmeProxy; availability, speed and anonymity are not guaranteed. Users are responsible for traffic; Terms prohibit sublicensing or offering substantially equivalent, augmented, repackaged or modified API clients to third parties. | No | ✅ | [Link](https://gimmeproxy.com/docs) |
 | **Google Public DNS DoH** | Resolve DNS records over HTTPS via 8.8.8.8. | No | ✅ | [Link](https://developers.google.com/speed/public-dns/docs/doh) |
 | **Google Site Verification API** | Verifies ownership of websites or domains with Google. | 🔑 ApiKey | ✅ | [Link](https://developers.google.com/site-verification) |
 | **Google Workspace Alert Center API** | Manages alerts on issues affecting your domain. Note: The current version of this API (v1beta1) is available to all Google Workspace customers. | 🔑 ApiKey | ✅ | [Link](https://developers.google.com/admin-sdk/alertcenter) |
