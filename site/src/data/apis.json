@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-06T03:11:15.448246+00:00",
+    "generated_at": "2026-12-06T18:19:50.324957+00:00",
     "source": "README.md",
-    "total_apis": 4243,
+    "total_apis": 4244,
     "total_categories": 70,
-    "no_auth_count": 1575,
+    "no_auth_count": 1576,
     "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4152,
+    "https_count": 4153,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -15354,7 +15354,7 @@
       "id": "finance",
       "emoji": "💰",
       "name": "Finance",
-      "api_count": 146,
+      "api_count": 147,
       "apis": [
         {
           "name": "Account and Transaction API",
@@ -16039,6 +16039,15 @@
           "endpoint": "",
           "documentation_url": "https://liquilens.in/developers/",
           "link": "https://liquilens.in/developers/"
+        },
+        {
+          "name": "MacroDial AI Knowledge API",
+          "description": "Anonymous product, methodology, module, and 47-factor metadata endpoints (/api/v1/ai/profile, methodology, modules, factors); live dashboard values and /api/v1/public/* are separate.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://macrodial.org/ai-resources",
+          "link": "https://macrodial.org/ai-resources"
         },
         {
           "name": "Marketstack",
