@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-06T03:07:10.140630+00:00",
+    "generated_at": "2026-12-06T03:11:15.448246+00:00",
     "source": "README.md",
-    "total_apis": 4242,
+    "total_apis": 4243,
     "total_categories": 70,
-    "no_auth_count": 1574,
+    "no_auth_count": 1575,
     "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4151,
+    "https_count": 4152,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -16,7 +16,7 @@
       "id": "ai-llm-models",
       "emoji": "🤖",
       "name": "AI Models & LLM Providers",
-      "api_count": 103,
+      "api_count": 104,
       "apis": [
         {
           "name": "1ClickImpact (AI Energy)",
@@ -494,6 +494,15 @@
           "endpoint": "",
           "documentation_url": "https://gandr.ai",
           "link": "https://gandr.ai"
+        },
+        {
+          "name": "Giky API Model Catalog",
+          "description": "Public image and video model parameters, USD prices and availability for model pickers and cost estimates.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://gikyapi.com/docs/#section-3",
+          "link": "https://gikyapi.com/docs/#section-3"
         },
         {
           "name": "Gladia",
