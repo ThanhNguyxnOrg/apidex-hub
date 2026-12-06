@@ -55,6 +55,7 @@
 | **Free LLM API Hub** | Open dataset (MIT) of LLM API providers with free tiers or trial credits, each entry dated and sourced; JSON, CSV and llms.txt. | No | ✅ | [Link](https://freellmapihub.com/api/) |
 | **Fuzzy Text Search API** | The Fuzzy Text Search API finds close matches for user queries, handling typos and partial inputs to deliver relevant results quickly and accurately. | 🔑 ApiKey | ✅ | [Link](https://apyhub.com/utility/search-fuzzy-text) |
 | **Gandr** | Text to speech API for voice agents. One voice in 23 languages, every render watermarked. | 🔑 ApiKey | ✅ | [Link](https://gandr.ai) |
+| **Giky API Model Catalog** | Public image and video model parameters, USD prices and availability for model pickers and cost estimates. | No | ✅ | [Link](https://gikyapi.com/docs/#section-3) |
 | **Gladia** | Artificial intelligence API's. | 🔑 ApiKey | ✅ | [Link](https://docs.gladia.io) |
 | **Google Gemini** | Multimodal LLM API with a free tier for selected models; quotas vary by model/account, and free-tier data may be used to improve Google products. | 🔑 ApiKey | ✅ | [Link](https://ai.google.dev/) |
 | **Groq** | Fast inference for open LLMs with a rate-limited developer tier; request and token limits vary by model. | 🔑 ApiKey | ✅ | [Link](https://groq.com/) |
