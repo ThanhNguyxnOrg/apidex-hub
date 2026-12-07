@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-06T18:19:50.324957+00:00",
+    "generated_at": "2026-12-07T03:43:58.206857+00:00",
     "source": "README.md",
-    "total_apis": 4244,
+    "total_apis": 4245,
     "total_categories": 70,
     "no_auth_count": 1576,
-    "api_key_count": 2405,
+    "api_key_count": 2406,
     "oauth_count": 263,
-    "https_count": 4153,
+    "https_count": 4154,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -38386,7 +38386,7 @@
       "id": "web-scraping-crawling",
       "emoji": "🕷️",
       "name": "Web Scraping & AI Search",
-      "api_count": 42,
+      "api_count": 43,
       "apis": [
         {
           "name": "AgentSEO",
@@ -38531,6 +38531,15 @@
           "endpoint": "",
           "documentation_url": "https://docs.firecrawl.dev/",
           "link": "https://docs.firecrawl.dev/"
+        },
+        {
+          "name": "G Maps Crawl Search API",
+          "description": "Third-party Google Maps business listing scraper. Free: 20 requests/month shared with MCP, up to 20 businesses/request. Data may be cached; subject to source terms.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://gmapscrawl.com/docs/introduction",
+          "link": "https://gmapscrawl.com/docs/introduction"
         },
         {
           "name": "Google Search Console",
