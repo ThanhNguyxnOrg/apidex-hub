@@ -34,6 +34,7 @@ permissions:
 
 jobs:
   check-links:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
 
@@ -707,7 +708,22 @@ jobs:
             }
             const shutdownSignals = shutdownReport.shutdown_signals || [];
             const shutdownCount = shutdownSignals.length;
-            const shutdownInconclusive = Number(shutdownReport.inconclusive_documentation_links || 0);
+            const shutdownInconclusive = Number(shutdownReport.inconclusive_documentation_links);
+            const docsTotal = Number(shutdownReport.total_documentation_links);
+            const docsReachable = Number(shutdownReport.reachable_documentation_links);
+            const catalogTotal = Number(shutdownReport.catalog_api_count);
+            const catalogEndpoints = Number(shutdownReport.catalog_endpoint_count);
+            const docsStates = shutdownReport.documentation_status_counts;
+            if (![shutdownInconclusive, docsTotal, docsReachable, catalogTotal, catalogEndpoints].every(
+              n => Number.isSafeInteger(n) && n >= 0
+            ) || !docsTotal || !catalogTotal || catalogEndpoints > catalogTotal ||
+                docsReachable + shutdownInconclusive !== docsTotal ||
+                !docsStates || Object.values(docsStates).some(n => !Number.isSafeInteger(n) || n < 0) ||
+                Object.values(docsStates).reduce((a, b) => a + b, 0) !== docsTotal ||
+                (docsStates.reachable || 0) !== docsReachable) {
+              throw new Error('Incomplete or inconsistent documentation/coverage report; refusing to publish.');
+            }
+            const coverage = (100 * catalogEndpoints / catalogTotal).toFixed(2);
             const legacyNoticeCount = Number(shutdownReport.legacy_notice_count || 0);
             const externalReferenceCount = Number(shutdownReport.out_of_scope_reference_count || 0);
             const shutdownIssueUrl = String(process.env.SHUTDOWN_ISSUE_URL || '');
@@ -733,7 +749,9 @@ jobs:
               : '';
 
             const reviewCount = protectedCount + warnCount + errCount + unknownCount;
-            const totalReviewCount = reviewCount + shutdownInconclusive;
+            const checkedEndpoints = okCount + protectedCount + warnCount + errCount + unknownCount + brokenCount;
+            const limitedCoverage = catalogEndpoints < catalogTotal || checkedEndpoints !== catalogEndpoints;
+            const needsMonitoring = reviewCount > 0 || shutdownInconclusive > 0 || limitedCoverage;
             let dynamicTitle = `🟢 Link Health Status: all recorded API endpoints and documentation links responded successfully (${today})`;
             if (hasBroken && !alreadyResolved && remediationPr) {
               dynamicTitle = `🟠 Link Health Status: API endpoint cleanup PR awaiting checks (${today})`;
@@ -743,8 +761,8 @@ jobs:
               dynamicTitle = '🟠 Link Health Status: provider lifecycle cleanup PR awaiting checks (' + today + ')';
             } else if (shutdownCount > 0) {
               dynamicTitle = '🟣 Link Health Status: ' + shutdownCount + ' provider lifecycle notice(s) need review (' + today + ')';
-            } else if (totalReviewCount > 0) {
-              dynamicTitle = `🟡 Link Health Status: no confirmed dead endpoints; ${totalReviewCount} API or documentation results need review (${today})`;
+            } else if (needsMonitoring) {
+              dynamicTitle = `🟡 Link Health Status: no confirmed dead endpoints; partial coverage / monitoring (${today})`;
             }
 
             let shutdownSection = '';
@@ -848,13 +866,13 @@ jobs:
 
             const statusIcon = hasBroken && !alreadyResolved
               ? (remediationPr ? '🟠' : '🔴')
-              : shutdownCount > 0 ? (lifecycleRemediationPr ? '🟠' : '🟣') : totalReviewCount > 0 ? '🟡' : '🟢';
+              : shutdownCount > 0 ? (lifecycleRemediationPr ? '🟠' : '🟣') : needsMonitoring ? '🟡' : '🟢';
             const statusText = hasBroken && !alreadyResolved
               ? (remediationPr ? 'automatic endpoint cleanup PR awaiting checks' : `${brokenCount} confirmed dead API endpoint${brokenCount > 1 ? 's' : ''} detected`)
               : shutdownCount > 0
                 ? (lifecycleRemediationPr ? 'provider lifecycle cleanup PR awaiting checks' : shutdownCount + ' provider lifecycle notice(s) need review')
-                : totalReviewCount > 0
-                  ? 'no confirmed dead endpoints; ' + totalReviewCount + ' API or documentation results need review'
+                : needsMonitoring
+                  ? 'no confirmed dead endpoints; incomplete coverage or inconclusive results are monitored, not automatic review requests'
                   : 'all recorded API endpoints and documentation links responded successfully';
 
             const lines = [
@@ -868,23 +886,49 @@ jobs:
               '',
               '---',
               '',
-              '### 📈 Summary',
+              '### 📊 Catalog coverage (scan snapshot)',
+              '',
+              `**Catalog:** ${catalogTotal.toLocaleString('en-US')} entries; ${catalogEndpoints.toLocaleString('en-US')} with a recorded endpoint (${coverage}%).`,
+              `**Without a recorded endpoint:** ${(catalogTotal - catalogEndpoints).toLocaleString('en-US')} — endpoint health not verified.`,
+              '',
+              '### API endpoint health',
               '',
               '| Category | Count | Description |',
               '|---|---|---|',
-              `| ✅ Working | ${okCount} | HTTP 200 — responding correctly |`,
-              `| 🛡️ Protected | ${protectedCount} | HTTP 401/403/418 — access restriction or WAF; availability not confirmed |`,
+              `| ✅ Successful HTTP response | ${okCount} | 2xx response; not an authenticated functional test |`,
+              `| 🛡️ Protected | ${protectedCount} | HTTP 401/403/418/429 or WAF; availability not confirmed |`,
               `| ⚠️ Warning | ${warnCount} | Timeout/DNS/SSL issues (may be temporary) |`,
               `| ❌ Error | ${errCount} | Server errors (5xx) |`,
               `| ❓ Unknown | ${unknownCount} | Unrecognized status codes (needs review) |`,
-              '| 🟣 Current API/provider notices | ' + shutdownCount + ' | Scoped lifecycle signals that require maintainer review |',
-              '| 📚 Legacy API notices | ' + legacyNoticeCount + ' | Historical or version-specific retirements; informational only |',
-              '| ↗️ Unrelated service references | ' + externalReferenceCount + ' | Third-party services mentioned in docs; excluded from provider incidents |',
-              '| 📄 Documentation inconclusive | ' + shutdownInconclusive + ' | Documentation links could not be conclusively checked |',
-              `| 💀 Broken | ${alreadyResolved ? 0 : brokenCount} | HTTP 404/410/DNS dead — confirmed dead |`,
+              `| 💀 Confirmed dead at scan time | ${brokenCount} | Confirmed 404/410/DNS or parked; resolved incidents are noted below |`,
               '',
-              `**Confirmed successful responses**: ${okCount} / ${okCount + protectedCount + warnCount + errCount + (alreadyResolved ? 0 : brokenCount) + unknownCount} recorded endpoints`,
-              `**Protected / inconclusive**: ${protectedCount} endpoint(s); these do not count as confirmed healthy`,
+              `**Confirmed successful responses**: ${okCount} / ${checkedEndpoints} checked endpoint entries`,
+              '',
+              '### Documentation reachability (unique URLs)',
+              '',
+              '| Result | Count |',
+              '|---|---:|',
+              `| Total documentation URLs checked | ${docsTotal} |`,
+              `| Reachable (2xx, no detected challenge) | ${docsReachable} |`,
+              `| Access restricted / WAF | ${docsStates.access_restricted || 0} |`,
+              `| Not found (404/410) | ${docsStates.not_found || 0} |`,
+              `| Server error | ${docsStates.server_error || 0} |`,
+              `| Network / timeout / TLS / DNS | ${docsStates.network_error || 0} |`,
+              `| Parked / suspended page | ${docsStates.parked_or_suspended || 0} |`,
+              `| Unsafe URL (blocked) | ${docsStates.unsafe_url || 0} |`,
+              `| Other HTTP result | ${docsStates.other_http || 0} |`,
+              `| Total inconclusive or unsuccessful | ${shutdownInconclusive} |`,
+              '',
+              'Documentation results are not API availability or deletion evidence; the scheduled scan retries these URLs. Only scoped lifecycle notices or confirmed endpoint incidents enter remediation.',
+              '',
+              '### Lifecycle signals',
+              '',
+              '| Signal | Count |',
+              '|---|---:|',
+              `| Current-provider / current-API | ${shutdownCount} |`,
+              `| Legacy version (informational) | ${legacyNoticeCount} |`,
+              `| Unrelated third-party reference | ${externalReferenceCount} |`,
+              `**Protected / inconclusive endpoints**: ${protectedCount} endpoint(s); these do not count as confirmed healthy`,
               '',
               '---',
               '',

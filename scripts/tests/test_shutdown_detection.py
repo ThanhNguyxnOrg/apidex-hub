@@ -7,11 +7,67 @@ SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 from shutdown_detection import detect_shutdown_notice
-from check_shutdown_signals import fetch_documentation, parse_documentation_targets, scan_documentation
+from check_shutdown_signals import (
+    catalog_coverage, classify_documentation_response, fetch_documentation,
+    parse_documentation_targets, scan_documentation,
+)
 from unittest.mock import patch
 
 
 class ShutdownDetectionTests(unittest.TestCase):
+    def test_documentation_http_classification(self):
+        cases = [
+            (200, None, "<title>Just a moment...</title>", "", "access_restricted"),
+            (200, None, "<title>API Docs</title><p>Verify you are human</p>", "", "reachable"),
+            (200, None, "<title>API Docs</title>", "challenge", "access_restricted"),
+            (200, None, "<h1>This domain is for sale</h1>", "", "parked_or_suspended"),
+            (429, None, "", "", "access_restricted"),
+            (404, None, "", "", "not_found"),
+            (503, None, "", "", "server_error"),
+            (None, "TimeoutError: timed out", "", "", "network_error"),
+            (None, "UnsafeURL: blocked", "", "", "unsafe_url"),
+            (302, None, "", "", "other_http"),
+        ]
+        for status, error, text, mitigated, expected in cases:
+            with self.subTest(expected=expected, status=status):
+                self.assertEqual(
+                    classify_documentation_response(status, error, text, mitigated), expected
+                )
+
+    def test_documentation_scan_counts_every_target_once(self):
+        targets = [{"url": f"https://example.com/{i}", "apis": [{"name": str(i)}]}
+                   for i in range(4)]
+        def fake_fetch(url, provider_names=None):
+            index = int(url.rsplit("/", 1)[-1])
+            return {"url": url, "status": [200, 200, 404, None][index],
+                    "final_url": url, "error": None if index < 3 else "TimeoutError",
+                    "fetch_state": ["reachable", "access_restricted", "not_found", "network_error"][index],
+                    "shutdown_signal": None}
+        with patch("check_shutdown_signals.parse_documentation_targets", return_value=targets), \
+             patch("check_shutdown_signals.fetch_documentation", side_effect=fake_fetch):
+            report = scan_documentation()
+        self.assertEqual(report["total_documentation_links"], 4)
+        self.assertEqual(report["reachable_documentation_links"], 1)
+        self.assertEqual(report["inconclusive_documentation_links"], 3)
+        self.assertEqual(sum(report["documentation_status_counts"].values()), 4)
+
+    def test_catalog_coverage_includes_legacy_and_endpoint_rows(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "example.md"
+            path.write_text(
+                '## <a id="example"></a>🌍 Example\n'
+                '| **Legacy** | Example | No | ✅ | [Link](https://example.com/docs) |\n'
+                '| **Canonical** | Example | No | ✅ | [Endpoint](https://example.com/api) | [Docs](https://example.com/docs) |\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(catalog_coverage(directory),
+                             {"catalog_api_count": 2, "catalog_endpoint_count": 1})
+
+    def test_empty_documentation_scan_fails_closed(self):
+        with patch("check_shutdown_signals.parse_documentation_targets", return_value=[]):
+            with self.assertRaises(ValueError):
+                scan_documentation()
+
     def test_detects_explicit_api_shutdown_notice_in_html(self):
         content = """
         <html><head><title>NewsDataHub has shut down</title></head>

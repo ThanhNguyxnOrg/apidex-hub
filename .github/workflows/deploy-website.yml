@@ -11,26 +11,24 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: apidex-website-production
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
   build-deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - name: Mint repository-scoped ThanhNguyxnAgent token
-        id: agent-token
-        uses: ThanhNguyxnOrg/.github/.github/actions/agent-token@agent-v1
-        with:
-          profile: content
-          app-id: ${{ vars.BOT_APP_ID }}
-          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          token: ${{ steps.agent-token.outputs.token }}
-          fetch-depth: 0
+          persist-credentials: false
+          fetch-depth: 1
 
       - name: Setup Python
         uses: actions/setup-python@v7
@@ -39,19 +37,6 @@ jobs:
 
       - name: Parse APIs → apis.json
         run: python scripts/parse_readme.py --readme apis --output site/src/data/apis.json
-
-      - name: Set ThanhNguyxnAgent commit identity
-        uses: ThanhNguyxnOrg/.github/.github/actions/agent-git-identity@agent-v1
-
-      - name: Commit and Push Count Updates
-        run: |
-          git add README.md site/index.html site/src/data/apis.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(stats): auto-update API counts [skip ci]"
-            git push origin main
-          else
-            echo "API counts are already current."
-          fi
 
       - name: Setup Node
         uses: actions/setup-node@v7
@@ -65,13 +50,51 @@ jobs:
 
       - name: Install dependencies
         working-directory: site
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build website
         working-directory: site
         run: pnpm build
 
+      - name: Verify main still matches the built snapshot
+        id: freshness
+        run: |
+          set -euo pipefail
+          current=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "::notice::Main advanced while building; refusing to publish an outdated snapshot. Run this workflow on main if no newer deployment is queued."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint repository-scoped ThanhNguyxnAgent token
+        id: agent-token
+        if: steps.freshness.outputs.current == 'true'
+        uses: ThanhNguyxnOrg/.github/.github/actions/agent-token@agent-v1
+        with:
+          profile: content
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+
+      - name: Set ThanhNguyxnAgent commit identity
+        if: steps.freshness.outputs.current == 'true'
+        uses: ThanhNguyxnOrg/.github/.github/actions/agent-git-identity@agent-v1
+
+      - name: Commit and Push Count Updates after successful build
+        if: steps.freshness.outputs.current == 'true'
+        env:
+          GH_TOKEN: ${{ steps.agent-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          git add README.md site/index.html site/src/data/apis.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(stats): auto-update API counts [skip ci]"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+          fi
+
       - name: Deploy to GitHub Pages
+        if: steps.freshness.outputs.current == 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ steps.agent-token.outputs.token }}

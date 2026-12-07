@@ -6,7 +6,11 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'apis/**'
+      - 'README.md'
+      - 'scripts/parse_readme.py'
       - '.github/workflows/website-ci.yml'
+      - '.github/workflows/deploy-website.yml'
 
 permissions:
   contents: read
@@ -21,4 +25,5 @@ jobs:
       package_manager_version: "10"
       working_directory: site
       cache: ""
+      prepare_command: python3 ../scripts/parse_readme.py --readme apis --output site/src/data/apis.json
       build_command: pnpm build

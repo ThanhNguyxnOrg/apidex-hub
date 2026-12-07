@@ -30,6 +30,7 @@ jobs:
         with:
           globs: |
             README.md
+            apis/**/*.md
             .github/CONTRIBUTING.md
             .github/CODE_OF_CONDUCT.md
             .github/PULL_REQUEST_TEMPLATE.md

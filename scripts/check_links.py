@@ -178,7 +178,7 @@ def parse_apis_from_dir(dir_path='../apis'):
             stripped = line.strip()
             if not (stripped.startswith('|') and stripped.endswith('|')):
                 continue
-            cells = [part.strip() for part in stripped[1:-1].split('|')]
+            cells = [part.strip() for part in re.split(r'(?<!\\)\|', stripped[1:-1])]
             if len(cells) != 6 or not cells[0]:
                 continue
             if cells[0].strip('* ').lower() in {'api name', 'name'}:

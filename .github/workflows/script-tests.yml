@@ -33,6 +33,7 @@ jobs:
         scripts/export_health_outputs.py
         scripts/link_health.py
         scripts/pr_validation.py
+        scripts/parse_readme.py
         scripts/remove_dead_links.py
         scripts/remove_retired_apis.py
         scripts/shutdown_detection.py

@@ -139,7 +139,7 @@ def _split_table_row(line: str) -> list[str] | None:
     stripped = line.strip()
     if not (stripped.startswith("|") and stripped.endswith("|")):
         return None
-    return [cell.strip() for cell in stripped[1:-1].split("|")]
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", stripped[1:-1])]
 
 
 def _is_separator_row(cells: list[str]) -> bool:
@@ -196,7 +196,18 @@ def parse_api_diff(
                 added.append(url)
             continue
 
-        if not validate_removals or row_cells is None:
+        if row_cells is None:
+            continue
+        if not validate_removals:
+            # Ordinary edits and category moves remove the old row before adding
+            # the new row. Account for that in deduplication without probing it
+            # as a dead endpoint (select_pr_urls_to_validate still gates that).
+            if url:
+                removed.append(url)
+            continue
+
+        # Headers/separators are structural, not endpoint removal candidates.
+        if not url and not error:
             continue
 
         # Automated remediation may delete only canonical rows with a concrete API Endpoint.
