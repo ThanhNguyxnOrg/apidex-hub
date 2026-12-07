@@ -18,6 +18,7 @@
 | **Exa AI** | Embeddings-based search engine API engineered specifically for AI agents and LLMs. | 🔑 ApiKey | ✅ | [Link](https://docs.exa.ai/) |
 | **Extracto** | Web data extraction API returning typed, schema-validated JSON from any URL | 🔑 ApiKey | ✅ | [Link](https://getextracto.dev) |
 | **Firecrawl** | Turn entire websites into clean, LLM-ready markdown or structured data with one API. | 🔑 ApiKey | ✅ | [Link](https://docs.firecrawl.dev/) |
+| **G Maps Crawl Search API** | Third-party Google Maps business listing scraper. Free: 20 requests/month shared with MCP, up to 20 businesses/request. Data may be cached; subject to source terms. | 🔑 ApiKey | ✅ | [Link](https://gmapscrawl.com/docs/introduction) |
 | **Google Search Console** | Search performance, indexing and sitemap management APIs. | 🔐 OAuth | ✅ | [Link](https://developers.google.com/webmaster-tools/about) |
 | **Ilmenite** | Rust web data API: scrape, crawl, extract, screenshots, PDFs, and discover hidden site APIs | 🔑 ApiKey | ✅ | [Link](https://ilmenite.dev/docs) |
 | **Jina AI Reader** | Zero-config reader API that converts any URL to clean LLM-friendly markdown. | No | ✅ | [Link](https://jina.ai/reader/) |
