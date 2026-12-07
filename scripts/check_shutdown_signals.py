@@ -19,6 +19,9 @@ import sys
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from collections import Counter
+from link_health import looks_like_waf_challenge, looks_like_parked_domain
+from parse_readme import parse_readme
 from shutdown_detection import detect_shutdown_notice
 from safe_urls import UnsafeURL, safe_urlopen
 
@@ -99,6 +102,45 @@ def _decode_body(body: bytes, headers) -> str:
         return body.decode("utf-8", errors="replace")
 
 
+def classify_documentation_response(status: int | None, error: str | None = None,
+                                    text: str = "", mitigated: str = "") -> str:
+    """Classify documentation reachability, never API health or deletion eligibility."""
+    if error:
+        return "unsafe_url" if error.startswith("UnsafeURL:") else "network_error"
+    if status is None:
+        return "network_error"
+
+    # Inspect page titles/headings, rather than ordinary documentation discussing WAFs.
+    headings = " ".join(re.findall(r"<(?:title|h1)\b[^>]*>(.*?)</(?:title|h1)>",
+                                   text, re.IGNORECASE | re.DOTALL))
+    if mitigated.lower() == "challenge" or looks_like_waf_challenge(headings):
+        return "access_restricted"
+    if status in (401, 403, 418, 429):
+        return "access_restricted"
+    if looks_like_parked_domain(headings):
+        return "parked_or_suspended"
+    if 200 <= status < 300:
+        return "reachable"
+    if status in (404, 410):
+        return "not_found"
+    if 500 <= status < 600:
+        return "server_error"
+    return "other_http"
+
+
+def catalog_coverage(apis_dir: str | Path) -> dict[str, int]:
+    """Use the same source parser as the website, not stale generated JSON."""
+    meta = parse_readme(str(apis_dir))["meta"]
+    total = meta["total_apis"]
+    endpoints = meta["api_endpoint_count"]
+    if total <= 0 or not 0 <= endpoints <= total:
+        raise ValueError("Invalid or empty catalog coverage; refusing to publish.")
+    return {
+        "catalog_api_count": total,
+        "catalog_endpoint_count": endpoints,
+    }
+
+
 def fetch_documentation(url: str, timeout: int = 12, provider_names: list[str] | None = None) -> dict:
     """Fetch a docs page and inspect its body even when the HTTP status is an error."""
     request = Request(
@@ -137,18 +179,28 @@ def fetch_documentation(url: str, timeout: int = 12, provider_names: list[str] |
         }
 
     text = _decode_body(body, headers)
-    signal = detect_shutdown_notice(text, documentation_url=url, provider_names=provider_names or [])
+    fetch_state = classify_documentation_response(
+        status, text=text, mitigated=str(headers.get("cf-mitigated", ""))
+    )
+    # A challenge, parked page or temporary server failure cannot establish a
+    # provider retirement. A 404/410 may contain a review-only lifecycle notice.
+    signal = None
+    if fetch_state in ("reachable", "not_found"):
+        signal = detect_shutdown_notice(text, documentation_url=url, provider_names=provider_names or [])
     return {
         "url": url,
         "status": status,
         "final_url": final_url,
         "error": None,
+        "fetch_state": fetch_state,
         "shutdown_signal": signal,
     }
 
 
 def scan_documentation(apis_dir: str | Path = "apis", workers: int = 12) -> dict:
     targets = parse_documentation_targets(apis_dir)
+    if not targets:
+        raise ValueError("No documentation targets; refusing to publish an empty scan.")
     results: list[dict] = []
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as executor:
@@ -176,9 +228,13 @@ def scan_documentation(apis_dir: str | Path = "apis", workers: int = 12) -> dict
     legacy_notices = []
     out_of_scope_references = []
     inconclusive = []
-    reachable = 0
+    counts: Counter[str] = Counter()
     for result in results:
-        status = result["status"]
+        state = result.get("fetch_state") or classify_documentation_response(
+            result["status"], result.get("error")
+        )
+        result["fetch_state"] = state
+        counts[state] += 1
         signal = result.get("shutdown_signal")
         if signal:
             scope = signal.get("scope", "provider-or-current-api")
@@ -188,15 +244,14 @@ def scan_documentation(apis_dir: str | Path = "apis", workers: int = 12) -> dict
                 legacy_notices.append(result)
             else:
                 out_of_scope_references.append(result)
-        if result["error"] or status is None or status >= 400:
+        if state != "reachable":
             inconclusive.append(result)
-        elif 200 <= status < 400:
-            reachable += 1
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "total_documentation_links": len(targets),
-        "reachable_documentation_links": reachable,
+        "reachable_documentation_links": counts["reachable"],
+        "documentation_status_counts": dict(sorted(counts.items())),
         "inconclusive_documentation_links": len(inconclusive),
         "shutdown_signal_count": len(signals),
         "shutdown_signals": signals,
@@ -218,7 +273,9 @@ def main() -> int:
         parser.error("--workers must be between 1 and 32")
 
     try:
+        coverage = catalog_coverage(args.apis_dir)
         report = scan_documentation(args.apis_dir, args.workers)
+        report.update(coverage)
     except (OSError, ValueError) as error:
         print(f"ERROR: documentation scan could not start: {error}", file=sys.stderr)
         return 2

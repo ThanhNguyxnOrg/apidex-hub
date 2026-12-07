@@ -105,6 +105,16 @@ class ApiDiffParsingTests(unittest.TestCase):
         added, removed, malformed = parse_api_diff(diff)
         self.assertEqual((added, removed, malformed), ([], [], []))
 
+    def test_ordinary_edit_or_move_accounts_for_removed_row_in_deduplication(self):
+        old = "| **Example** | Before | No | ✅ | [Link](https://docs.example.com/api) |"
+        new = "| **Example** | After | No | ✅ | [Link](https://docs.example.com/api) |"
+        added, removed, malformed = parse_api_diff("-" + old + "\n+" + new)
+        self.assertEqual(added, ["https://docs.example.com/api"])
+        self.assertEqual(removed, added)
+        self.assertEqual(malformed, [])
+        self.assertEqual(find_duplicate_urls(added, removed, added), [])
+        self.assertEqual(select_pr_urls_to_validate(added, removed), (added, []))
+
     def test_removed_url_is_not_reported_as_duplicate_when_moved(self):
         duplicates = find_duplicate_urls(
             added_urls=["https://docs.example.com/api"],
