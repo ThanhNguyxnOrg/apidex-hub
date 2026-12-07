@@ -34,6 +34,7 @@
 | **CitySDK** | Open APIs for select European cities. | No | ✅ | [Link](http://www.citysdk.eu/citysdk-toolkit/) |
 | **Ducks Unlimited** | API explorer that gives a query URL with a JSON response of locations and cities. | No | ✅ | [Link](https://gis.ducks.org/datasets/du-university-chapters/api) |
 | **Entity Search Client** | The Entity Search API lets you send a search query to Bing and get back search results that include entities and places. Place results include restaurants, hotel, or other local. | 🔑 ApiKey | ✅ | [Link](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/master/specification/cognitiveservices/data-plane/EntitySearch/stable/v1.0/EntitySearch.json) |
+| **G Maps Crawl Search API** | Search public Google Maps business listings by keyword and location. The free API tier includes 20 requests per month shared with MCP. | 🔑 ApiKey | ✅ | [Link](https://gmapscrawl.com/docs/introduction) |
 | **Geo** | French geographical data | No | ✅ | [Link](https://api.gouv.fr/api/geoapi.html) |
 | **Geo Toolkit** | Plus Codes, geohash and Maidenhead encode/decode plus distance, bearing and bounding box math. | 🔑 ApiKey | ✅ | [Link](https://abundanceapis.com/apis/geo-toolkit) |
 | **Geoapify** | Geocoding, reverse geocoding, address autocomplete, places and routing; permanent free plan includes 3,000 credits/day with required attribution. | 🔑 ApiKey | ✅ | [Link](https://www.geoapify.com/api/geocoding-api/) |
