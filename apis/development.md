@@ -243,7 +243,6 @@
 | **PostHog** | Open-source product analytics (free tier). | 🔑 ApiKey | ✅ | [Link](https://posthog.com/docs/api) |
 | **Posthook** | Schedule webhooks for future delivery with retries and delivery tracking. | 🔑 ApiKey | ✅ | [Link](https://docs.posthook.io) |
 | **Postman** | Tool for testing APIs. | 🔑 ApiKey | ✅ | [Link](https://www.postman.com/postman/workspace/postman-public-workspace/documentation/12959542-c8142d51-e97c-46b6-bd77-52bb66712c9a) |
-| **Proxed AI** | Secure AI APIs in iOS - No SDK, Just Change Your API URL. | 🔑 ApiKey | ✅ | [Link](https://proxed.ai) |
 | **Proxmox VE API** | API of self-hosted Proxmox VE. Address: https://your.server:8006/api2/json/ (configuring in installation process). | 🔑 ApiKey | ✅ | [Link](https://pve.proxmox.com/pve-docs/api-viewer) |
 | **ProxyCrawl** | Scraping and crawling anticaptcha service. | 🔑 ApiKey | ✅ | [Link](https://proxycrawl.com) |
 | **ProxyForge** | Free auto-updating list of live-tested proxies (HTTP/HTTPS/SOCKS4/SOCKS5), refreshed every 6 h | No | ✅ | [Link](https://proxyforge.dev) |

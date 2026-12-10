@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-07T03:43:58.206857+00:00",
+    "generated_at": "2026-12-10T12:45:27.227931+00:00",
     "source": "README.md",
-    "total_apis": 4245,
+    "total_apis": 4244,
     "total_categories": 70,
     "no_auth_count": 1576,
-    "api_key_count": 2406,
+    "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4154,
+    "https_count": 4153,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -8288,7 +8288,7 @@
       "id": "development",
       "emoji": "💻",
       "name": "Development",
-      "api_count": 354,
+      "api_count": 353,
       "apis": [
         {
           "name": "24 Pull Requests",
@@ -10458,15 +10458,6 @@
           "endpoint": "",
           "documentation_url": "https://www.postman.com/postman/workspace/postman-public-workspace/documentation/12959542-c8142d51-e97c-46b6-bd77-52bb66712c9a",
           "link": "https://www.postman.com/postman/workspace/postman-public-workspace/documentation/12959542-c8142d51-e97c-46b6-bd77-52bb66712c9a"
-        },
-        {
-          "name": "Proxed AI",
-          "description": "Secure AI APIs in iOS - No SDK, Just Change Your API URL.",
-          "auth": "apiKey",
-          "https": true,
-          "endpoint": "",
-          "documentation_url": "https://proxed.ai",
-          "link": "https://proxed.ai"
         },
         {
           "name": "Proxmox VE API",
