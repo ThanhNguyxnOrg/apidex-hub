@@ -23,7 +23,7 @@
 | **Ilmenite** | Rust web data API: scrape, crawl, extract, screenshots, PDFs, and discover hidden site APIs | 🔑 ApiKey | ✅ | [Link](https://ilmenite.dev/docs) |
 | **Jina AI Reader** | Zero-config reader API that converts any URL to clean LLM-friendly markdown. | No | ✅ | [Link](https://jina.ai/reader/) |
 | **Kagi** | Kagi Search API for paid web search results. | 🔑 ApiKey | ✅ | [Link](https://help.kagi.com/kagi/api/search.html) |
-| **Keenable** | Web search and page-fetch API for AI agents; returns ranked results and pages as clean markdown. Free: 100K requests/month, no card. | 🔑 ApiKey | ✅ | [Link](https://docs.keenable.ai/) |
+| **Keenable** | Web search and page-fetch API for AI agents; returns ranked results and pages as clean markdown. Keyless use is free within per-IP rate limits; an optional free API key gives 100K requests/month (1K for privacy-mail signups until a card is saved). | No | ✅ | [Link](https://docs.keenable.ai/) |
 | **LangSearch** | Web-search and page-content API with a $0 plan covering all supported features, subject to a daily token allowance and request limits. | 🔑 ApiKey | ✅ | [Link](https://langsearch.com/pricing) |
 | **Olostep** | AI-native web search, scraping, and crawling API that delivers clean, structured, real-time web data. Used by top AI companies. | 🔑 ApiKey | ✅ | [Link](https://www.olostep.com) |
 | **Owler** | Search for information on companies using a website or company name and get access to Company Data, News, Blog Posts, | 🔑 ApiKey | ✅ | [Link](https://owler.com) |
