@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-10T12:45:27.227931+00:00",
+    "generated_at": "2026-12-12T02:35:45.456192+00:00",
     "source": "README.md",
-    "total_apis": 4244,
+    "total_apis": 4245,
     "total_categories": 70,
-    "no_auth_count": 1576,
+    "no_auth_count": 1577,
     "api_key_count": 2405,
     "oauth_count": 263,
-    "https_count": 4153,
+    "https_count": 4154,
     "https_percentage": 98,
     "api_endpoint_count": 2
   },
@@ -38377,7 +38377,7 @@
       "id": "web-scraping-crawling",
       "emoji": "🕷️",
       "name": "Web Scraping & AI Search",
-      "api_count": 43,
+      "api_count": 44,
       "apis": [
         {
           "name": "AgentSEO",
@@ -38567,6 +38567,15 @@
           "endpoint": "",
           "documentation_url": "https://help.kagi.com/kagi/api/search.html",
           "link": "https://help.kagi.com/kagi/api/search.html"
+        },
+        {
+          "name": "Keenable",
+          "description": "Web search and page-fetch API for AI agents; returns ranked results and pages as clean markdown. Keyless use is free within per-IP rate limits; an optional free API key gives 100K requests/month (1K for privacy-mail signups until a card is saved).",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://docs.keenable.ai/",
+          "link": "https://docs.keenable.ai/"
         },
         {
           "name": "LangSearch",
