@@ -37,3 +37,4 @@
 | API Name | Description | Auth | HTTPS | API Endpoint | Documentation |
 | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Melega Space** | Read-only public beta API for Web3 project and market discovery. Reasonable non-commercial polling only; attribution to Melega Space required. | No | ✅ | [Endpoint](https://melega.space/api/public/platform/catalogue) | [Docs](https://melega.space/developers) |
+| **TronixRent Public TRON Resource Quotes** | Free, read-only quotes for TRON Energy and Bandwidth packages, not rental orders. rentAmountTrx is the total in TRX per package, not per unit. Unavailable packages or missing prices do not mean free rentals. | No | ✅ | [Endpoint](https://tronix.rent/v1/dashboard) | [Docs](https://gist.github.com/info14fourteen-creator/27d132c7b6f4c32c5d26149ca6354be0) |
