@@ -4,7 +4,7 @@
 | :--- | :--- | :---: | :---: | :---: |
 | **1Forge** | Forex currency market data. | 🔑 ApiKey | ✅ | [Link](https://1forge.com/forex-data-api/api-documentation) |
 | **AllRatesToday** | Real-time mid-market exchange rates for 160+ currencies with SDKs | 🔑 ApiKey | ✅ | [Link](https://allratestoday.com) |
-| **AllRatesToday Central Bank Rates** | Latest official exchange-rate tables of 141 central banks as JSON, with each table's rate date; most banks need no key, past dates are paid. | No | ✅ | [Link](https://allratestoday.com/central-bank-rates-api/) |
+| **AllRatesToday Central Bank Rates** | Latest official exchange-rate tables of 141 central banks as JSON, with each table's rate date; no key for the latest table of most banks at `/api/open/central-bank/{code}`; the rest need a free key, past dates a paid plan. | 🔑 ApiKey | ✅ | [Link](https://allratestoday.com/central-bank-rates-api/) |
 | **Amdoren** | Free currency API with over 150 currencies. | 🔑 ApiKey | ✅ | [Link](https://www.amdoren.com/currency-api/) |
 | **Bank of Canada Valet** | Free central-bank exchange/economic series API. | No | ✅ | [Link](https://www.bankofcanada.ca/valet/docs) |
 | **Bank of Russia** | Exchange rates and currency conversion. | No | ✅ | [Link](https://www.cbr.ru/development/SXML/) |
