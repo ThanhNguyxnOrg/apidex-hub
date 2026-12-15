@@ -34,6 +34,7 @@
 | **FoodData Central** | National Nutrient Database for Standard Reference. | 🔑 ApiKey | ✅ | [Link](https://fdc.nal.usda.gov/) |
 | **Healthcare.gov** | Educational content about the US Health Insurance Marketplace. | No | ✅ | [Link](https://www.healthcare.gov/developers/) |
 | **HealthData.gov** | Public US health datasets and data portal. | No | ✅ | [Link](https://healthdata.gov/) |
+| **Health Vietnam** | OpenAPI 3.1 medical search, knowledge graph, and clinical calculator endpoints (plus zero-auth Remote MCP). | No | ✅ | [Link](https://healthvietnam.com/en/ai-agent) |
 | **Humanitarian Data Exchange** | Humanitarian Data Exchange (HDX) is open platform for sharing data across cri... | No | ✅ | [Link](https://data.humdata.org/) |
 | **Infermedica** | NLP based symptom checker and patient triage API for health diagnosis from text. | 🔑 ApiKey | ✅ | [Link](https://developer.infermedica.com/docs/) |
 | **Jelly Belly Wiki** | Data about Jelly Belly beans- flavores, facts, history and more endpoints. | No | ✅ | [Link](https://jelly-belly-wiki.netlify.app) |
