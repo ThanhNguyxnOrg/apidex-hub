@@ -9,6 +9,7 @@
 | **Duffel** | Modern flight and travel booking API. | 🔑 ApiKey | ✅ | [Link](https://docs.duffel.com/) |
 | **Furkot** | Access trip plans, stops and routes for Furkot users. | 🔐 OAuth | ✅ | [Link](https://help.furkot.com/widgets/furkot-api.html) |
 | **Google Flights API** | Unofficial Google Flights search results (fares, times, stops) as JSON. | 🔑 ApiKey | ✅ | [Link](https://apify.com/johnvc/Google-Flights-Data-Scraper-Flight-and-Price-Search) |
+| **Google Hotels API** | Unofficial Google Hotels search results (prices, ratings, amenities) as JSON. | 🔑 ApiKey | ✅ | [Link](https://apify.com/johnvc/google-hotels-search-scraper) |
 | **Hotelbeds** | Global hotel inventory and booking API. | 🔑 ApiKey | ✅ | [Link](https://developer.hotelbeds.com/) |
 | **Is It Safe to Travel** | Daily travel-safety scores and 5 risk pillars for 248 countries, from gov advisories and indices | No | ✅ | [Link](https://isitsafetotravel.org/en/api/) |
 | **Kiwi Tequila** | Flight search, pricing, and booking APIs powering Kiwi.com's travel platform. | 🔑 ApiKey | ✅ | [Link](https://tequila.kiwi.com/) |
