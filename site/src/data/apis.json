@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-15T05:02:09.748763+00:00",
+    "generated_at": "2026-12-16T02:02:29.198821+00:00",
     "source": "README.md",
-    "total_apis": 4247,
+    "total_apis": 4248,
     "total_categories": 70,
     "no_auth_count": 1579,
-    "api_key_count": 2405,
+    "api_key_count": 2406,
     "oauth_count": 263,
-    "https_count": 4156,
+    "https_count": 4157,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -7185,7 +7185,7 @@
       "id": "currency-exchange",
       "emoji": "💱",
       "name": "Currency Exchange",
-      "api_count": 35,
+      "api_count": 36,
       "apis": [
         {
           "name": "1Forge",
@@ -7204,6 +7204,15 @@
           "endpoint": "",
           "documentation_url": "https://allratestoday.com",
           "link": "https://allratestoday.com"
+        },
+        {
+          "name": "AllRatesToday Central Bank Rates",
+          "description": "Latest official exchange-rate tables of 141 central banks as JSON, with each table's rate date; no key for the latest table of most banks at `/api/open/central-bank/{code}`; the rest need a free key, past dates a paid plan.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://allratestoday.com/central-bank-rates-api/",
+          "link": "https://allratestoday.com/central-bank-rates-api/"
         },
         {
           "name": "Amdoren",
