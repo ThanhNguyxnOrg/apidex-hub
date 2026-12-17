@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-16T12:23:13.285478+00:00",
+    "generated_at": "2026-12-17T00:51:09.456500+00:00",
     "source": "README.md",
-    "total_apis": 4249,
+    "total_apis": 4250,
     "total_categories": 70,
     "no_auth_count": 1579,
-    "api_key_count": 2407,
+    "api_key_count": 2408,
     "oauth_count": 263,
-    "https_count": 4158,
+    "https_count": 4159,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -36026,7 +36026,7 @@
       "id": "travel-tourism",
       "emoji": "✈️",
       "name": "Travel & Tourism",
-      "api_count": 21,
+      "api_count": 22,
       "apis": [
         {
           "name": "Amadeus",
@@ -36090,6 +36090,15 @@
           "endpoint": "",
           "documentation_url": "https://apify.com/johnvc/Google-Flights-Data-Scraper-Flight-and-Price-Search",
           "link": "https://apify.com/johnvc/Google-Flights-Data-Scraper-Flight-and-Price-Search"
+        },
+        {
+          "name": "Google Hotels API",
+          "description": "Unofficial Google Hotels search results (prices, ratings, amenities) as JSON.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://apify.com/johnvc/google-hotels-search-scraper",
+          "link": "https://apify.com/johnvc/google-hotels-search-scraper"
         },
         {
           "name": "Hotelbeds",
