@@ -61,6 +61,7 @@
 | **RedditAPIs** | Reddit data API: subreddit listings, post/comment/community/user search, comment trees, top posts | 🔑 ApiKey | ✅ | [Link](https://www.redditapis.com/) |
 | **Revolt** | Revolt (now Stoat) open source Discord alternative | 🔑 ApiKey | ✅ | [Link](https://developers.stoat.chat) |
 | **RiteKit** | RiteKit API is based on REST principles. Authentication uses standard OAuth 2.0 process ##Getting started 1. Sign up | 🔒 OAuth | ✅ | [Link](https://ritekit.com) |
+| **SeedTopic** | OpenAPI 3.1 REST API for Reddit subreddit rule pre-checks, 0-credit deletion-risk order previews, and post/comment order management. | 🔑 ApiKey | ✅ | [Link](https://seedtopic.com/api-docs?lang=en) |
 | **Seller Service Metrics API** | The Analytics API provides data and information about a seller and their eBay business. The resources and methods in this API let sellers review information on. | 🔑 ApiKey | ✅ | [Link](https://developer.ebay.com/api-docs/master/sell/analytics/openapi/3/sell_analytics_v1_oas3.json) |
 | **Signals** | Marketplace API to quote, place, and track Reddit and Quora promotion orders, with catalog and wallet endpoints. | 🔑 ApiKey | ✅ | [Link](https://signals.sh) |
 | **Slack** | Team communication. | 🔐 OAuth | ✅ | [Link](https://api.slack.com/) |
