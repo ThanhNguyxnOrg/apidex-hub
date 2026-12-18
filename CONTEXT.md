@@ -33,7 +33,7 @@
 ## 3. Automation Pipelines
 
 - **`.github/workflows/link-checker.yml`**: Daily endpoint-health scan at 00:00 UTC and on PRs, plus a separate documentation lifecycle scan. It creates endpoint incidents and lifecycle issues, opens bot PRs for unambiguous API retirements, and applies the existing central Auto-merge label so required checks run before merge and issue closure.
-- **`.github/workflows/script-tests.yml`**: Runs dependency-light Python regression tests for catalog automation scripts on pushes and pull requests.
+- **`.github/workflows/ci.yml`**: Runs Markdown lint, Python regression tests, and the website build as separate jobs gated by their relevant paths and events.
 - **PR link validation**: `scripts/check_pr_links.py` uses explicit pull-request base/head commits and repository-root Git commands. Missing refs or failed diffs are errors, not empty-success results.
 
 - **`.github/workflows/deploy-website.yml`**: Builds and deploys the Vite/React catalog website to GitHub Pages upon changes to `main`.

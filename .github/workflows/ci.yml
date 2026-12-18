@@ -1,0 +1,115 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      markdown: ${{ steps.filter.outputs.markdown }}
+      scripts: ${{ steps.filter.outputs.scripts }}
+      website: ${{ steps.filter.outputs.website }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          persist-credentials: false
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            markdown:
+              - '**/*.md'
+              - '.markdownlint.json'
+              - '.github/workflows/ci.yml'
+            scripts:
+              - 'scripts/**'
+              - '.github/workflows/ci.yml'
+            website:
+              - 'site/**'
+              - 'apis/**'
+              - 'README.md'
+              - 'scripts/parse_readme.py'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/deploy-website.yml'
+
+  lint:
+    needs: changes
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+        needs.changes.result == 'failure' ||
+        needs.changes.outputs.markdown == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run markdownlint-cli2
+        uses: DavidAnson/markdownlint-cli2-action@v25
+        with:
+          globs: |
+            README.md
+            apis/**/*.md
+            .github/CONTRIBUTING.md
+            .github/CODE_OF_CONDUCT.md
+            .github/PULL_REQUEST_TEMPLATE.md
+
+  regression-tests:
+    needs: changes
+    if: >-
+      !cancelled() &&
+      (github.event_name == 'workflow_dispatch' ||
+        needs.changes.result == 'failure' ||
+        needs.changes.outputs.scripts == 'true')
+    uses: ThanhNguyxnOrg/.github/.github/workflows/ci-python.yml@ci-v1
+    with:
+      job_name: Python Regression Tests
+      python_version: "3.11"
+      cache: ""
+      install_command: ""
+      test_command: >-
+        python -m unittest discover -s scripts/tests -v &&
+        python -m py_compile
+        scripts/check_links.py
+        scripts/check_pr_links.py
+        scripts/check_shutdown_signals.py
+        scripts/export_health_outputs.py
+        scripts/link_health.py
+        scripts/pr_validation.py
+        scripts/parse_readme.py
+        scripts/remove_dead_links.py
+        scripts/remove_retired_apis.py
+        scripts/shutdown_detection.py
+        scripts/safe_urls.py
+        scripts/verify_links_playwright.py
+
+  website:
+    needs: changes
+    if: >-
+      !cancelled() &&
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      (needs.changes.result == 'failure' || needs.changes.outputs.website == 'true')
+    uses: ThanhNguyxnOrg/.github/.github/workflows/ci-node.yml@ci-v1
+    with:
+      job_name: Website Build
+      node_version: "20"
+      package_manager: pnpm
+      package_manager_version: "10"
+      working_directory: site
+      cache: ""
+      prepare_command: python3 ../scripts/parse_readme.py --readme apis --output site/src/data/apis.json
+      build_command: pnpm build
