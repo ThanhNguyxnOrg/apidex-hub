@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-17T00:51:09.456500+00:00",
+    "generated_at": "2026-12-18T05:15:31.331346+00:00",
     "source": "README.md",
-    "total_apis": 4250,
+    "total_apis": 4251,
     "total_categories": 70,
-    "no_auth_count": 1579,
+    "no_auth_count": 1580,
     "api_key_count": 2408,
     "oauth_count": 263,
-    "https_count": 4159,
+    "https_count": 4160,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -34139,7 +34139,7 @@
       "id": "text-analysis-nlp",
       "emoji": "📝",
       "name": "Text Analysis & NLP",
-      "api_count": 43,
+      "api_count": 44,
       "apis": [
         {
           "name": "Amazon Translate",
@@ -34320,6 +34320,15 @@
           "endpoint": "",
           "documentation_url": "https://translate.hirak.site/",
           "link": "https://translate.hirak.site/"
+        },
+        {
+          "name": "Korean Romanize",
+          "description": "Converts Korean Hangul text to the Revised Romanization of Korean (2000); `POST /` with `{\"task\":\"서울\"}` returns JSON with no key.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://korean-romanize.pages.dev/",
+          "link": "https://korean-romanize.pages.dev/"
         },
         {
           "name": "Langbly",
