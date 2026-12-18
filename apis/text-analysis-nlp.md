@@ -22,6 +22,7 @@
 | **Google Cloud Natural** | Natural language understanding technology, including sentiment, entity and sy... | 🔑 ApiKey | ✅ | [Link](https://cloud.google.com/natural-language/docs/) |
 | **Hirak OCR** | Image to text -text recognition- from image more than 100 language, accurate,... | 🔑 ApiKey | ✅ | [Link](https://ocr.hirak.site/) |
 | **Hirak Translation** | Translate between 21 of most used languages, accurate, unlimited requests. | 🔑 ApiKey | ✅ | [Link](https://translate.hirak.site/) |
+| **Korean Romanize** | Converts Korean Hangul text to the Revised Romanization of Korean (2000); `POST /` with `{"task":"서울"}` returns JSON with no key. | No | ✅ | [Link](https://korean-romanize.pages.dev/) |
 | **Langbly** | Context-aware text translation and language detection for 100+ languages | 🔑 ApiKey | ✅ | [Link](https://langbly.com/docs) |
 | **Language Identification (Prediction)** | Automatic language detection for any texts. Supports over 150 languages. | 🔑 ApiKey | ✅ | [Link](https://rapidapi.com/BigLobster/api/language-identification-prediction/details) |
 | **LanguageTool** | Grammar and style checking API. | No | ✅ | [Link](https://languagetool.org/http-api/swagger-ui/#/) |
