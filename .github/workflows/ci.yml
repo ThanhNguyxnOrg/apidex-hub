@@ -84,6 +84,7 @@ jobs:
       install_command: ""
       test_command: >-
         python -m unittest discover -s scripts/tests -v &&
+        node --test scripts/tests/link-checker.test.cjs &&
         python -m py_compile
         scripts/check_links.py
         scripts/check_pr_links.py

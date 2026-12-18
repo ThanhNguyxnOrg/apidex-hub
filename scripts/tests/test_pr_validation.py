@@ -313,14 +313,19 @@ class AutomatedRemovalValidationTests(unittest.TestCase):
 
 class LinkCheckerWorkflowSafetyTests(unittest.TestCase):
     def setUp(self):
-        self.workflow = (
-            Path(__file__).resolve().parents[2] / ".github" / "workflows" / "link-checker.yml"
-        ).read_text(encoding="utf-8")
+        root = Path(__file__).resolve().parents[2]
+        self.workflow = (root / ".github" / "workflows" / "link-checker.yml").read_text(encoding="utf-8")
+        scripts = root / "scripts" / "link-checker"
+        self.incidents = (scripts / "incidents.cjs").read_text(encoding="utf-8")
+        self.dashboard = (scripts / "dashboard.cjs").read_text(encoding="utf-8")
+        self.remediation = (scripts / "remediate-endpoints.sh").read_text(encoding="utf-8")
 
     def test_untrusted_report_values_are_passed_through_environment(self):
         self.assertIn("BROKEN_LIST: ${{ steps.check.outputs.broken_list }}", self.workflow)
-        self.assertIn("const list = String(process.env.BROKEN_LIST || '').trim();", self.workflow)
-        self.assertIn("const currentBrokenList = String(process.env.BROKEN_LIST || '').trim();", self.workflow)
+        self.assertIn("env = process.env", self.incidents)
+        self.assertIn("env = process.env", self.dashboard)
+        self.assertIn("const list = String(env.BROKEN_LIST || '').trim();", self.incidents)
+        self.assertIn("const currentBrokenList = String(env.BROKEN_LIST || '').trim();", self.dashboard)
         self.assertNotIn("const list = `${{ steps.check.outputs.broken_list }}`.trim();", self.workflow)
         self.assertNotIn("const currentBrokenList = `${{ steps.check.outputs.broken_list }}`.trim();", self.workflow)
 
@@ -340,12 +345,12 @@ class LinkCheckerWorkflowSafetyTests(unittest.TestCase):
         self.assertIn('validate_removals = os.environ.get("APIDEX_VALIDATE_REMOVALS", "").strip().lower() == "true"', checker)
         self.assertIn('urls_to_check = added_to_check + removed_to_check', checker)
         self.assertIn('if state == "broken":', checker)
-        self.assertIn('git reset --hard origin/main', self.workflow)
-        self.assertIn('git push --force-with-lease=', self.workflow)
-        self.assertNotIn('git push origin main', self.workflow)
+        self.assertIn('git reset --hard origin/main', self.remediation)
+        self.assertIn('git push --force-with-lease=', self.remediation)
+        self.assertNotIn('git push origin main', self.remediation + self.workflow)
     def test_incident_reference_and_safety_cap_survive_pr_body_rendering(self):
-        self.assertIn(r"match(/Closes\s+#(\d+)/i)", self.workflow)
-        self.assertIn(r"\`--max-delete 500\`", self.workflow)
+        self.assertIn(r"match(/Closes\s+#(\d+)/i)", self.incidents)
+        self.assertIn(r"\`--max-delete 500\`", self.remediation)
 
     def test_github_script_report_variables_are_at_step_scope_not_action_inputs(self):
         lines = self.workflow.splitlines()
