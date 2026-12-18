@@ -76,47 +76,20 @@ jobs:
           cd scripts
           python check_pr_links.py
 
+      - name: Preserve link checker scripts for this run
+        if: github.event_name != 'pull_request'
+        # Remediation resets the workspace to the latest main before editing catalog rows.
+        run: cp -R scripts/link-checker "$RUNNER_TEMP/apidex-link-checker"
+
       - name: Check all links (Daily Schedule / Push)
         if: github.event_name != 'pull_request'
         id: check
-        run: |
-          set -euo pipefail
-          echo "=== STAGE 1: Fast CLI Check ==="
-          python scripts/check_links.py > scripts/output.txt 2>&1 || {
-            cat scripts/output.txt
-            echo "::error::Stage 1 link check failed; refusing to publish a healthy report."
-            exit 1
-          }
-          cat scripts/output.txt
-
-          echo "=== STAGE 2: Playwright Verification ==="
-          python scripts/verify_links_playwright.py > scripts/verify_output.txt 2>&1 || {
-            cat scripts/verify_output.txt
-            echo "::error::Stage 2 verification failed; refusing to publish a healthy report."
-            exit 1
-          }
-          cat scripts/verify_output.txt
-
-          if [ ! -s scripts/link_check_report.txt ] || [ ! -s scripts/results.json ]; then
-            echo "::error::Link checker did not produce the final report and results.json."
-            exit 1
-          fi
-
-          python scripts/export_health_outputs.py \
-            --results scripts/results.json \
-            --reports-dir scripts \
-            --output "$GITHUB_OUTPUT"
+        run: bash "$RUNNER_TEMP/apidex-link-checker/scan-endpoints.sh"
 
       - name: Scan documentation for provider shutdown notices
         if: github.event_name != 'pull_request' && steps.check.outcome == 'success'
         id: shutdown-scan
-        run: |
-          set -euo pipefail
-          python scripts/check_shutdown_signals.py --output scripts/shutdown_signals.json
-          SIGNAL_COUNT=$(python -c "import json; print(json.load(open('scripts/shutdown_signals.json', encoding='utf-8')).get('shutdown_signal_count', 0))")
-          INCONCLUSIVE_COUNT=$(python -c "import json; print(json.load(open('scripts/shutdown_signals.json', encoding='utf-8')).get('inconclusive_documentation_links', 0))")
-          echo "signal_count=$SIGNAL_COUNT" >> "$GITHUB_OUTPUT"
-          echo "inconclusive_count=$INCONCLUSIVE_COUNT" >> "$GITHUB_OUTPUT"
+        run: bash "$RUNNER_TEMP/apidex-link-checker/scan-documentation.sh"
 
       - name: Upload check report
         if: always()
@@ -148,71 +121,15 @@ jobs:
       - name: Cancel pending cleanup PRs when no deletions remain confirmed
         if: github.event_name != 'pull_request' && steps.check.outcome == 'success' && steps.check.outputs.has_broken == 'false'
         uses: actions/github-script@v9
+        env:
+          PROTECTED_COUNT: ${{ steps.check.outputs.protected_count }}
+          WARN_COUNT: ${{ steps.check.outputs.warn_count }}
+          ERR_COUNT: ${{ steps.check.outputs.err_count }}
+          UNKNOWN_COUNT: ${{ steps.check.outputs.unknown_count }}
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const { owner, repo } = context.repo;
-            const repository = `${owner}/${repo}`;
-            const reviewCount =
-              Number.parseInt('${{ steps.check.outputs.protected_count }}', 10) +
-              Number.parseInt('${{ steps.check.outputs.warn_count }}', 10) +
-              Number.parseInt('${{ steps.check.outputs.err_count }}', 10) +
-              Number.parseInt('${{ steps.check.outputs.unknown_count }}', 10);
-            const openPrs = await github.paginate(github.rest.pulls.list, {
-              owner, repo, state: 'open', per_page: 100
-            });
-            const pending = openPrs.filter(pr =>
-              pr.base?.ref === 'main' &&
-              pr.head?.ref?.startsWith('agent-remediation/dead-api-incident-') &&
-              pr.head?.repo?.full_name === repository &&
-              String(pr.user?.login || '').toLowerCase() === 'thanhnguyxnagent[bot]'
-            );
-
-            for (const pr of pending) {
-              try {
-                await github.graphql(
-                  'mutation($pullRequestId: ID!) { disablePullRequestAutoMerge(input: { pullRequestId: $pullRequestId }) { pullRequest { id } } }',
-                  { pullRequestId: pr.node_id }
-                );
-              } catch (error) {
-                console.log(`No active native Auto-merge to cancel for #${pr.number}: ${error.message}`);
-              }
-              try {
-                await github.rest.issues.removeLabel({
-                  owner, repo, issue_number: pr.number, name: 'automerge'
-                });
-              } catch (error) {
-                if (error.status !== 404) throw error;
-              }
-              if (reviewCount > 0) {
-                await github.rest.issues.createComment({
-                  owner, repo, issue_number: pr.number,
-                  body: `The latest successful scan found no endpoint that remains confirmed dead, but ${reviewCount} other endpoint result(s) are inconclusive or need review. Auto-merge and the \`automerge\` label have been removed. This PR is left open for maintainer review; no deletion will be merged automatically.`
-                });
-                console.log(`Disabled automatic deletion for #${pr.number}; inconclusive scan results require manual review.`);
-                continue;
-              }
-
-              await github.rest.pulls.update({
-                owner, repo, pull_number: pr.number, state: 'closed'
-              });
-
-              const issueMatch = String(pr.body || '').match(/Closes\s+#(\d+)/i);
-              if (issueMatch) {
-                const issueNumber = Number(issueMatch[1]);
-                const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number: issueNumber });
-                if (issue.state === 'open') {
-                  await github.rest.issues.createComment({
-                    owner, repo, issue_number: issueNumber,
-                    body: `The latest successful Link Checker scan found no catalog URLs that remain confirmed dead. The pending deletion PR #${pr.number} has been closed and its \`automerge\` opt-in removed, so a recovered or inconclusive URL is retained.`
-                  });
-                  await github.rest.issues.update({
-                    owner, repo, issue_number: issueNumber, state: 'closed', state_reason: 'completed'
-                  });
-                }
-              }
-              console.log(`Closed stale remediation PR #${pr.number}; no deletion candidates remain confirmed dead.`);
-            }
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/incidents.cjs`).cancelPendingCleanup({ github, context });
 
       # 1. Reuse one open issue for each active confirmed-dead-link incident
       - name: Create Incident Issue
@@ -225,38 +142,7 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const today = new Date().toISOString().split('T')[0];
-            const count = Number.parseInt(process.env.BROKEN_COUNT || '0', 10) || 0;
-            const list = String(process.env.BROKEN_LIST || '').trim();
-            const marker = '<!-- link-checker-incident -->';
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            let table = '| # | URL | Reason |\n|---|---|---|\n';
-            list.split('\n').filter(line => line.trim()).forEach((line, index) => {
-              const parts = line.split(' | ');
-              table += `| ${index + 1} | ${parts[0] || line} | ${parts.slice(1).join(' | ') || 'Confirmed dead URL'} |\n`;
-            });
-            const body = [
-              marker, '', `## 🔴 ${count} Confirmed Dead API Endpoint(s)`, '',
-              `**Detected**: ${today}`, `**Run**: [#${context.runNumber}](${runUrl})`, '',
-              table, '',
-              'Only confirmed HTTP 404/410 or dead-DNS URLs from explicit API Endpoint cells are eligible for deletion, with the existing 500-row cap. Documentation URLs, developer portals and company websites are never probed or deleted as API evidence. 401/403/429, 5xx, timeouts, TLS failures, warnings and unknown statuses are never removed.',
-              '',
-              'A bot pull request will remove these entries. This incident remains open until that PR passes all configured checks and merges.'
-            ].join('\n');
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
-              owner: context.repo.owner, repo: context.repo.repo, state: 'open',
-              per_page: 100
-            });
-            const existing = issues.filter(issue => !issue.pull_request).filter(issue =>
-              (issue.body || '').includes(marker) ||
-              /^🔴 Incident: \d+ (?:confirmed dead link|broken link)/i.test(issue.title || '')
-            ).sort((a, b) => Date.parse(b.updated_at || '') - Date.parse(a.updated_at || ''))[0];
-            const title = `🔴 Incident: ${count} confirmed dead API endpoint${count === 1 ? '' : 's'} detected (${today})`;
-            const response = existing
-              ? await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, title, body })
-              : await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body });
-            core.setOutput('issue_number', response.data.number);
-            core.setOutput('issue_url', response.data.html_url);
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/incidents.cjs`).createIncident({ github, context, core });
 
       # 2. Remove confirmed-dead API rows on a bot branch and submit a pull request
       - name: Set ThanhNguyxnAgent commit identity
@@ -269,99 +155,18 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           ISSUE_NUMBER: ${{ steps.create-incident.outputs.issue_number }}
-        run: |
-          set -euo pipefail
-          if [ -z "${ISSUE_NUMBER:-}" ]; then
-            echo "::error::The incident issue could not be created or found; refusing to create a detached remediation branch."
-            exit 1
-          fi
-          BRANCH="agent-remediation/dead-api-incident-${ISSUE_NUMBER}"
-          git config --global user.name "ThanhNguyxnAgent[bot]"
-          git config --global user.email "296222857+thanhnguyxnagent[bot]@users.noreply.github.com"
-          git fetch --no-tags origin main
-          git reset --hard origin/main
-
-          python scripts/remove_dead_links.py --report scripts/broken_urls.txt --apply --max-delete 500
-          REMOVED_COUNT=$(python -c "import json; print(json.load(open('scripts/removed_summary.json', encoding='utf-8')).get('count', 0))")
-          echo "removed_count=$REMOVED_COUNT" >> "$GITHUB_OUTPUT"
-          if [ "$REMOVED_COUNT" -eq 0 ]; then
-            echo "no_changes=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          python scripts/parse_readme.py --readme apis --output site/src/data/apis.json
-          git add apis/ README.md site/index.html site/src/data/apis.json
-          if git diff --cached --quiet; then
-            echo "::error::Dead rows were reported but no catalog diff was staged. Incident remains open."
-            exit 1
-          fi
-          git switch -c "$BRANCH"
-          git commit -m "fix(apis): auto-remove $REMOVED_COUNT confirmed dead API entries"
-
-          EXISTING_SHA=$(git ls-remote --heads origin "refs/heads/$BRANCH" | awk '{print $1}')
-          if [ -n "$EXISTING_SHA" ]; then
-            git push --force-with-lease="refs/heads/$BRANCH:$EXISTING_SHA" origin "HEAD:refs/heads/$BRANCH"
-          else
-            git push --set-upstream origin "$BRANCH"
-          fi
-
-          PR_TITLE="chore(apidex): auto-remove $REMOVED_COUNT confirmed dead API entries"
-          PR_BODY=$(cat <<EOF
-          ## Automated confirmed-dead API cleanup
-
-          ThanhNguyxnAgent removed **$REMOVED_COUNT** catalog rows selected by the Link Checker’s confirmed-dead report.
-
-          - Only confirmed HTTP 404/410 or dead-DNS URLs are candidates.
-          - 401/403/429, 5xx, timeouts, TLS failures, warnings and unknown statuses are not deleted.
-          - The existing \`--max-delete 500\` safety cap remains in force.
-          - API Markdown, README and website data are regenerated together.
-          - Central Auto-merge requires applicable link-check, Markdown lint and website build checks to succeed.
-
-          Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
-
-          Closes #$ISSUE_NUMBER
-          EOF
-          )
-          ALL_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --json number,state,mergedAt --limit 50)
-          PR_NUMBER=$(printf '%s' "$ALL_PRS" | jq -r '[.[] | select(.mergedAt == null)][0].number // empty')
-          if [ -n "$PR_NUMBER" ]; then
-            PR_STATE=$(printf '%s' "$ALL_PRS" | jq -r --argjson number "$PR_NUMBER" '.[] | select(.number == $number) | .state')
-            if [ "$PR_STATE" = "CLOSED" ]; then gh pr reopen "$PR_NUMBER" --repo "$GITHUB_REPOSITORY"; fi
-            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY"
-          else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$PR_TITLE" --body "$PR_BODY"
-            PR_NUMBER=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number')
-          fi
-          gh label create automated --repo "$GITHUB_REPOSITORY" --color EDEDED --description "Created by automation; assessed by the central Agent" --force
-          gh label create automerge --repo "$GITHUB_REPOSITORY" --color 0E8A16 --description "Explicitly authorized for Auto-merge after all configured checks pass" --force
-          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label automated --add-label automerge
-          PR_URL=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json url --jq .url)
-          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
-          echo "no_changes=false" >> "$GITHUB_OUTPUT"
+        run: bash "$RUNNER_TEMP/apidex-link-checker/remediate-endpoints.sh"
 
       # 3. Close the incident only if the reported rows are already absent from main
       - name: Close Incident Issue
         if: github.event_name != 'pull_request' && steps.check.outputs.has_broken == 'true' && steps.auto-remediate.outputs.no_changes == 'true'
         uses: actions/github-script@v9
+        env:
+          ISSUE_NUMBER: ${{ steps.create-incident.outputs.issue_number }}
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const issueNumber = parseInt('${{ steps.create-incident.outputs.issue_number }}');
-            if (!issueNumber) return;
-            let summary = 'The reported API rows were already absent from the latest main branch.';
-            try {
-              const fs = require('fs');
-              if (fs.existsSync('scripts/removed_summary.md')) summary = fs.readFileSync('scripts/removed_summary.md', 'utf8');
-            } catch (error) { console.log('Could not read summary', error); }
-            await github.rest.issues.createComment({
-              owner: context.repo.owner, repo: context.repo.repo, issue_number: issueNumber,
-              body: `### ✅ Incident Resolved\n\nNo matching dead API rows remain in the latest main branch, so no PR was necessary.\n\n${summary}`
-            });
-            await github.rest.issues.update({
-              owner: context.repo.owner, repo: context.repo.repo, issue_number: issueNumber,
-              state: 'closed', state_reason: 'completed'
-            });
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/incidents.cjs`).closeIncident({ github, context });
 
       # Retire the original broad-match issue; the v2 report separates current API notices from legacy/external references.
       - name: Close superseded provider shutdown review issue
@@ -370,24 +175,7 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const marker = '<!-- apidex-provider-shutdown-review -->';
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
-              owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100
-            });
-            const obsolete = issues.filter(issue =>
-              !issue.pull_request && String(issue.body || '').includes(marker)
-            );
-            for (const issue of obsolete) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number,
-                body: 'This broad-match provider-shutdown report has been superseded by the scoped lifecycle classifier. Legacy API/version notices and unrelated third-party shutdown references are now tracked separately and no longer create provider-shutdown incidents. Current-provider/current-API notices, when present, are reported in a new lifecycle review issue. No catalog rows were deleted.'
-              });
-              await github.rest.issues.update({
-                owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number,
-                state: 'closed', state_reason: 'completed'
-              });
-              console.log('Closed superseded provider shutdown issue #' + issue.number);
-            }
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/lifecycle.cjs`).closeSupersededReview({ github, context });
 
       # 4. Track explicit provider shutdown notices separately from endpoint failures.
       - name: Create or update provider shutdown review issue
@@ -399,95 +187,7 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const fs = require('fs');
-            const report = JSON.parse(fs.readFileSync(process.env.SHUTDOWN_REPORT_PATH, 'utf8'));
-            const signals = report.shutdown_signals || [];
-            if (!signals.length) {
-              core.setOutput('issue_number', '');
-              core.setOutput('issue_url', '');
-              return;
-            }
-
-            const marker = '<!-- apidex-provider-lifecycle-review-v2 -->';
-            const runUrl = context.serverUrl + '/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + context.runId;
-            const lines = [
-              marker,
-              '',
-              '## Current-provider / current-API lifecycle notice(s)',
-              '',
-              'The scoped documentation monitor found explicit retirement or shutdown language for a current catalog API. Eligible one-to-one matches enter automated remediation through a focused bot PR; ambiguous matches remain open for maintainer review.',
-              '',
-              'Legacy API/version notices and unrelated third-party service references are classified separately. Automatic remediation requires a successful documentation fetch, an explicit current-API signal, and exactly one matching catalog row. Shared documentation pages and inconclusive fetches are never auto-deleted.',
-              '',
-              '**Workflow run:** [#' + context.runNumber + '](' + runUrl + ')',
-              '',
-              '**Informational legacy notices:** ' + Number(report.legacy_notice_count || 0),
-              '**Unrelated third-party references:** ' + Number(report.out_of_scope_reference_count || 0),
-              ''
-            ];
-
-            for (const item of signals) {
-              const names = (item.apis || []).map(api => api.name).join(', ') || 'Unknown API';
-              const signal = item.shutdown_signal || {};
-              const evidence = String(signal.matched_text || signal.type || 'shutdown language detected')
-                .replace(/[`]/g, "'")
-                .replace(/[\r\n]+/g, ' ')
-                .slice(0, 220);
-              lines.push('- **' + names + '**');
-              lines.push('  - Documentation: ' + item.url);
-              lines.push('  - HTTP status: ' + (item.status == null ? 'unknown' : item.status));
-              lines.push('  - Detected notice: "' + evidence + '"');
-              lines.push('');
-            }
-
-            lines.push('### Informational legacy API/version notices');
-            lines.push('');
-            for (const item of (report.legacy_notices || [])) {
-              const names = (item.apis || []).map(api => api.name).join(', ') || 'Unknown API';
-              const signal = item.shutdown_signal || {};
-              lines.push('- **' + names + '** — ' + item.url + ' — ' + String(signal.matched_text || signal.type || 'legacy notice'));
-            }
-            if (!(report.legacy_notices || []).length) lines.push('- None detected.');
-            lines.push('');
-            lines.push('### Unrelated third-party references excluded from provider incident count');
-            lines.push('');
-            for (const item of (report.out_of_scope_references || [])) {
-              const names = (item.apis || []).map(api => api.name).join(', ') || 'Unknown API';
-              const signal = item.shutdown_signal || {};
-              lines.push('- **' + names + '** — ' + item.url + ' — ' + String(signal.subject || signal.matched_text || signal.type || 'external reference'));
-            }
-            if (!(report.out_of_scope_references || []).length) lines.push('- None detected.');
-            lines.push('');
-            lines.push('No catalog rows were deleted by this documentation scan. Confirm the provider announcement and exact API lifecycle before changing the catalog; any deletion must use the normal focused cleanup PR and CI validation process.');
-            const body = lines.join('\n');
-            const title = '🟣 Provider lifecycle review: ' + signals.length + ' current API/provider signal(s)';
-            const openIssues = await github.paginate(github.rest.issues.listForRepo, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              per_page: 100
-            });
-            const existing = openIssues.find(issue =>
-              !issue.pull_request && String(issue.body || '').includes(marker)
-            );
-
-            const response = existing
-              ? await github.rest.issues.update({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  issue_number: existing.number,
-                  title,
-                  body
-                })
-              : await github.rest.issues.create({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  title,
-                  body,
-                });
-
-            core.setOutput('issue_number', String(response.data.number));
-            core.setOutput('issue_url', response.data.html_url);
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/lifecycle.cjs`).upsertReview({ github, context, core });
 
       # Create a focused bot PR for a confirmed, unambiguous API retirement.
       - name: Auto-remediate retired API entries
@@ -496,86 +196,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           ISSUE_NUMBER: ${{ steps.shutdown-issue.outputs.issue_number }}
-        run: |
-          set -euo pipefail
-          if [ -z "${ISSUE_NUMBER:-}" ]; then
-            echo "::error::The lifecycle issue could not be created; refusing a detached remediation PR."
-            exit 1
-          fi
-
-          BRANCH="agent-remediation/provider-lifecycle-incident-${ISSUE_NUMBER}"
-          git config --global user.name "ThanhNguyxnAgent[bot]"
-          git config --global user.email "296222857+thanhnguyxnagent[bot]@users.noreply.github.com"
-          git fetch --no-tags origin main
-          git reset --hard origin/main
-
-          if ! python scripts/remove_retired_apis.py --report scripts/shutdown_signals.json --apply --max-delete 25; then
-            echo "no_changes=true" >> "$GITHUB_OUTPUT"
-            echo "pr_url=" >> "$GITHUB_OUTPUT"
-            echo "Automatic lifecycle remediation was withheld; the issue remains open for review."
-            exit 0
-          fi
-
-          REMOVED_COUNT=$(python -c "import json; print(json.load(open('scripts/retired_api_summary.json', encoding='utf-8')).get('count', 0))")
-          echo "removed_count=$REMOVED_COUNT" >> "$GITHUB_OUTPUT"
-          if [ "$REMOVED_COUNT" -eq 0 ]; then
-            echo "no_changes=true" >> "$GITHUB_OUTPUT"
-            echo "pr_url=" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          python scripts/parse_readme.py --readme apis --output site/src/data/apis.json
-          git add apis/ README.md site/index.html site/src/data/apis.json
-          if git diff --cached --quiet; then
-            echo "::error::Retired API rows were selected but no catalog diff was staged."
-            exit 1
-          fi
-
-          git switch -c "$BRANCH"
-          git commit -m "fix(apis): remove $REMOVED_COUNT explicitly retired API entries"
-
-          EXISTING_SHA=$(git ls-remote --heads origin "refs/heads/$BRANCH" | awk '{print $1}')
-          if [ -n "$EXISTING_SHA" ]; then
-            git push --force-with-lease="refs/heads/$BRANCH:$EXISTING_SHA" origin "HEAD:refs/heads/$BRANCH"
-          else
-            git push --set-upstream origin "$BRANCH"
-          fi
-
-          PR_TITLE="fix(apidex): remove $REMOVED_COUNT explicitly retired API entries"
-          PR_BODY=$(cat <<EOF
-          ## Automated provider-lifecycle remediation
-
-          ThanhNguyxnAgent removed **$REMOVED_COUNT** catalog row(s) selected by the successful documentation lifecycle scan.
-
-          - Each source returned HTTP 2xx/3xx and contained an explicit current-provider/current-API retirement signal.
-          - Each documentation URL mapped to exactly one catalog row by API name and canonical documentation URL.
-          - Shared documentation links, ambiguous rows, legacy notices, external references and inconclusive fetches are not auto-removed.
-          - The 25-row safety cap applies; API Markdown and generated catalog counts are synchronized.
-
-          Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
-
-          Closes #$ISSUE_NUMBER
-          EOF
-          )
-
-          ALL_PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state all --json number,state,mergedAt --limit 50)
-          PR_NUMBER=$(printf '%s' "$ALL_PRS" | jq -r '[.[] | select(.mergedAt == null)][0].number // empty')
-          if [ -n "$PR_NUMBER" ]; then
-            PR_STATE=$(printf '%s' "$ALL_PRS" | jq -r --argjson number "$PR_NUMBER" '.[] | select(.number == $number) | .state')
-            if [ "$PR_STATE" = "CLOSED" ]; then gh pr reopen "$PR_NUMBER" --repo "$GITHUB_REPOSITORY"; fi
-            gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY"
-          else
-            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" --title "$PR_TITLE" --body "$PR_BODY"
-            PR_NUMBER=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number')
-          fi
-
-          gh label create automated --repo "$GITHUB_REPOSITORY" --color EDEDED --description "Created by automation; assessed by the central Agent" --force
-          gh label create automerge --repo "$GITHUB_REPOSITORY" --color 0E8A16 --description "Explicitly authorized for Auto-merge after all configured checks pass" --force
-          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --add-label automated --add-label automerge
-          PR_URL=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json url --jq .url)
-          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
-          echo "no_changes=false" >> "$GITHUB_OUTPUT"
+        run: bash "$RUNNER_TEMP/apidex-link-checker/remediate-lifecycle.sh"
 
       - name: Report lifecycle remediation status
         if: always() && !cancelled() && github.event_name != 'pull_request' && steps.shutdown-scan.outcome == 'success' && steps.shutdown-scan.outputs.signal_count != '0' && steps.shutdown-issue.outputs.issue_number != '' && steps.lifecycle-remediate.outcome == 'success'
@@ -586,52 +207,7 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const issueNumber = Number.parseInt(process.env.ISSUE_NUMBER || '0', 10);
-            if (!issueNumber) return;
-            const marker = '<!-- apidex-lifecycle-remediation-status -->';
-            const prUrl = String(process.env.PR_URL || '').trim();
-            const body = prUrl
-              ? [
-                  marker,
-                  '',
-                  '### 🤖 Automated remediation PR created',
-                  '',
-                  'A focused bot PR is ready: ' + prUrl,
-                  '',
-                  'The PR includes a Closes reference. The central Agent will merge it only after all required checks pass; GitHub then closes this issue.'
-                ].join('\n')
-              : [
-                  marker,
-                  '',
-                  '### ⚠️ Automatic remediation withheld',
-                  '',
-                  'No catalog rows were changed. The documentation signal could not be mapped safely to exactly one API row, or its evidence was inconclusive. This issue remains open for maintainer review.'
-                ].join('\n');
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNumber,
-              per_page: 100
-            });
-            const existing = comments.find(comment =>
-              String(comment.body || '').includes(marker) &&
-              String(comment.user?.login || '').toLowerCase() === 'thanhnguyxnagent[bot]'
-            );
-            if (existing) {
-              await github.rest.issues.updateComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: existing.id,
-                body
-              });
-            } else {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issueNumber,
-                body
-              });
-            }
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/lifecycle.cjs`).reportRemediation({ github, context });
 
       # Close the v2 lifecycle review when a successful scan finds no current-provider/current-API signals.
       - name: Close resolved provider lifecycle review issue
@@ -640,37 +216,7 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const marker = '<!-- apidex-provider-lifecycle-review-v2 -->';
-            const issues = await github.paginate(github.rest.issues.listForRepo, {
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              per_page: 100
-            });
-            const resolved = issues.filter(issue =>
-              !issue.pull_request && String(issue.body || '').includes(marker)
-            );
-
-            for (const issue of resolved) {
-              await github.rest.issues.createComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                body: [
-                  '### ✅ Provider lifecycle review resolved',
-                  '',
-                  'A successful documentation scan found no remaining current-provider/current-API lifecycle signals. Historical API notices and unrelated third-party references remain informational. No automatic catalog deletion was performed by the scan.'
-                ].join('\n')
-              });
-              await github.rest.issues.update({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                issue_number: issue.number,
-                state: 'closed',
-                state_reason: 'completed'
-              });
-              console.log('Closed resolved provider lifecycle review issue #' + issue.number);
-            }
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/lifecycle.cjs`).closeResolvedReview({ github, context });
 
       # 5. Update the Live Health Dashboard in GitHub Discussions (Announcements)
       - name: Update GitHub Discussion Live Dashboard
@@ -698,325 +244,4 @@ jobs:
         with:
           github-token: ${{ steps.app-token.outputs.token }}
           script: |
-            const fs = require('fs');
-            const today = new Date().toISOString().split('T')[0];
-            let shutdownReport = { shutdown_signals: [], inconclusive_documentation_links: 0 };
-            try {
-              shutdownReport = JSON.parse(fs.readFileSync(process.env.SHUTDOWN_REPORT_PATH, 'utf8'));
-            } catch (error) {
-              throw new Error('The documentation shutdown report is missing or invalid: ' + error.message);
-            }
-            const shutdownSignals = shutdownReport.shutdown_signals || [];
-            const shutdownCount = shutdownSignals.length;
-            const shutdownInconclusive = Number(shutdownReport.inconclusive_documentation_links);
-            const docsTotal = Number(shutdownReport.total_documentation_links);
-            const docsReachable = Number(shutdownReport.reachable_documentation_links);
-            const catalogTotal = Number(shutdownReport.catalog_api_count);
-            const catalogEndpoints = Number(shutdownReport.catalog_endpoint_count);
-            const docsStates = shutdownReport.documentation_status_counts;
-            if (![shutdownInconclusive, docsTotal, docsReachable, catalogTotal, catalogEndpoints].every(
-              n => Number.isSafeInteger(n) && n >= 0
-            ) || !docsTotal || !catalogTotal || catalogEndpoints > catalogTotal ||
-                docsReachable + shutdownInconclusive !== docsTotal ||
-                !docsStates || Object.values(docsStates).some(n => !Number.isSafeInteger(n) || n < 0) ||
-                Object.values(docsStates).reduce((a, b) => a + b, 0) !== docsTotal ||
-                (docsStates.reachable || 0) !== docsReachable) {
-              throw new Error('Incomplete or inconsistent documentation/coverage report; refusing to publish.');
-            }
-            const coverage = (100 * catalogEndpoints / catalogTotal).toFixed(2);
-            const legacyNoticeCount = Number(shutdownReport.legacy_notice_count || 0);
-            const externalReferenceCount = Number(shutdownReport.out_of_scope_reference_count || 0);
-            const shutdownIssueUrl = String(process.env.SHUTDOWN_ISSUE_URL || '');
-            const lifecycleRemediationPr = String(process.env.LIFECYCLE_REMEDIATION_PR || '');
-            const hasBroken = process.env.HAS_BROKEN === 'true';
-            const alreadyResolved = process.env.ALREADY_RESOLVED === 'true';
-            const remediationPr = String(process.env.REMEDIATION_PR || '');
-            const incidentIssueNum = String(process.env.INCIDENT_ISSUE_NUMBER || '');
-            const brokenCount = Number.parseInt(process.env.BROKEN_COUNT || '0', 10) || 0;
-            const okCount = Number.parseInt(process.env.OK_COUNT || '0', 10) || 0;
-            const protectedCount = Number.parseInt(process.env.PROTECTED_COUNT || '0', 10) || 0;
-            const warnCount = Number.parseInt(process.env.WARN_COUNT || '0', 10) || 0;
-            const errCount = Number.parseInt(process.env.ERR_COUNT || '0', 10) || 0;
-            const unknownCount = Number.parseInt(process.env.UNKNOWN_COUNT || '0', 10) || 0;
-            const currentBrokenList = String(process.env.BROKEN_LIST || '').trim();
-            const currentErrorList = String(process.env.ERROR_LIST || '').trim();
-            const currentWarningList = String(process.env.WARNING_LIST || '').trim();
-            const currentUnknownList = String(process.env.UNKNOWN_LIST || '').trim();
-            const currentProtectedList = String(process.env.PROTECTED_LIST || '').trim();
-            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-            const incidentIssueUrl = incidentIssueNum
-              ? `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/issues/${incidentIssueNum}`
-              : '';
-
-            const reviewCount = protectedCount + warnCount + errCount + unknownCount;
-            const checkedEndpoints = okCount + protectedCount + warnCount + errCount + unknownCount + brokenCount;
-            const limitedCoverage = catalogEndpoints < catalogTotal || checkedEndpoints !== catalogEndpoints;
-            const needsMonitoring = reviewCount > 0 || shutdownInconclusive > 0 || limitedCoverage;
-            let dynamicTitle = `🟢 Link Health Status: all recorded API endpoints and documentation links responded successfully (${today})`;
-            if (hasBroken && !alreadyResolved && remediationPr) {
-              dynamicTitle = `🟠 Link Health Status: API endpoint cleanup PR awaiting checks (${today})`;
-            } else if (hasBroken && !alreadyResolved) {
-              dynamicTitle = `🔴 Link Health Status: ${brokenCount} confirmed dead API endpoint${brokenCount > 1 ? 's' : ''} detected (${today})`;
-            } else if (shutdownCount > 0 && lifecycleRemediationPr) {
-              dynamicTitle = '🟠 Link Health Status: provider lifecycle cleanup PR awaiting checks (' + today + ')';
-            } else if (shutdownCount > 0) {
-              dynamicTitle = '🟣 Link Health Status: ' + shutdownCount + ' provider lifecycle notice(s) need review (' + today + ')';
-            } else if (needsMonitoring) {
-              dynamicTitle = `🟡 Link Health Status: no confirmed dead endpoints; partial coverage / monitoring (${today})`;
-            }
-
-            let shutdownSection = '';
-            if (shutdownCount > 0) {
-              const signalLines = [];
-              shutdownSignals.forEach((item, index) => {
-                const names = (item.apis || []).map(api => api.name).join(', ') || 'Unknown API';
-                const signal = item.shutdown_signal || {};
-                const evidence = String(signal.matched_text || signal.type || 'shutdown language detected')
-                  .replace(/[`]/g, "'")
-                  .replace(/[\r\n]+/g, ' ')
-                  .slice(0, 220);
-                signalLines.push((index + 1) + '. **' + names + '** — ' + item.url);
-                signalLines.push('   - HTTP ' + (item.status == null ? 'unknown' : item.status) + '; evidence: ' + evidence);
-              });
-              shutdownSection = '### 🟣 Current-provider/current-API lifecycle notices (' + shutdownCount + ')\n\n' +
-                'These signals appear to apply to the catalog provider or its current API. They require maintainer review and are never automatic deletion evidence.\n\n' +
-                signalLines.join('\n') + '\n';
-              if (shutdownIssueUrl) shutdownSection += '\n**Review issue:** ' + shutdownIssueUrl + '\n';
-              if (lifecycleRemediationPr) shutdownSection += '\n**Automated cleanup PR:** ' + lifecycleRemediationPr + ' — waiting for required checks and central Auto-merge.\n';
-            } else {
-              shutdownSection = '### 🟣 Current-provider/current-API lifecycle notices\n\nNo current-provider/current-API shutdown or retirement notices were detected.\n';
-            }
-            shutdownSection += '\nInformational legacy API/version notices: **' + legacyNoticeCount + '**. These do not create provider-shutdown incidents.\n';
-            shutdownSection += 'Unrelated third-party shutdown references: **' + externalReferenceCount + '**. These are excluded from provider incident counts.\n';
-            if (shutdownInconclusive > 0) {
-              shutdownSection += '\nDocumentation links with inconclusive fetch results: **' + shutdownInconclusive + '**. These are not treated as shutdown evidence.\n';
-            }
-
-            let brokenSection = '';
-            if (hasBroken) {
-              const brokenLines = currentBrokenList.split('\n').filter(l => l.trim());
-              let brokenTable = '| # | URL | Reason |\n|---|---|---|\n';
-              brokenLines.forEach((line, i) => {
-                const parts = line.split(' | ');
-                const url = parts[0] || line;
-                const reason = parts.slice(1).join(' | ') || '404';
-                brokenTable += `| ${i + 1} | ${url} | ${reason} |\n`;
-              });
-              if (alreadyResolved) {
-                brokenSection += `### ✅ Incident already resolved\n\nThe reported API rows were already absent from main.\n\n<details>\n<summary>🧹 Previously detected ${brokenCount} dead link(s)</summary>\n\n${brokenTable}\n</details>\n`;
-              } else if (remediationPr) {
-                brokenSection = `### 🧹 Automatic cleanup queued\n\n[Remediation PR](${remediationPr}) removes these confirmed-dead entries. It remains pending until the configured CI checks pass and the central Agent merges it.\n\n${brokenTable}\n`;
-              } else {
-                brokenSection = `### 💀 Broken Links (${brokenCount})\n\n${brokenTable}\n\n**Action needed:** Check the remediation workflow and incident issue.\n`;
-              }
-              if (incidentIssueUrl) {
-                brokenSection = `**Incident issue:** [#${incidentIssueNum}](${incidentIssueUrl})\n\n` + brokenSection;
-              }
-            } else {
-              brokenSection = `### ✅ No Confirmed Dead API Endpoints\n\nNo endpoint was confirmed dead in this scan. Successful responses: ${okCount}; protected/inconclusive responses: ${protectedCount}; other responses needing review: ${warnCount + errCount + unknownCount}. A protected response does not confirm availability. Documentation URLs are excluded from endpoint health checks.\n`;
-            }
-
-            let errorSection = '';
-            if (errCount > 0 && currentErrorList) {
-              const errorLines = currentErrorList.split('\n').filter(l => l.trim());
-              let errorTable = '| # | URL | Status | Note |\n|---|---|---|---|\n';
-              errorLines.forEach((line, i) => {
-                const parts = line.split(' | ');
-                const note = parts.slice(2).join(' | ');
-                errorTable += `| ${i + 1} | ${parts[0] || ''} | ${parts[1] || ''} | ${note || ''} |\n`;
-              });
-              errorSection = `\n### ❌ Server Errors (${errCount})\n\n${errorTable}\n`;
-            }
-
-            let warningSection = '';
-            if (warnCount > 0 && currentWarningList) {
-              const warningLines = currentWarningList.split('\n').filter(l => l.trim());
-              let warningTable = '| # | URL | Status | Note |\n|---|---|---|---|\n';
-              warningLines.forEach((line, i) => {
-                const parts = line.split(' | ');
-                const note = parts.slice(2).join(' | ');
-                warningTable += `| ${i + 1} | ${parts[0] || ''} | ${parts[1] || ''} | ${note || ''} |\n`;
-              });
-              warningSection = `\n<details>\n<summary>⚠️ Warnings (${warnCount}) — click to expand</summary>\n\n${warningTable}\n</details>\n`;
-            }
-
-            let unknownSection = '';
-            if (unknownCount > 0 && currentUnknownList) {
-              const unknownLines = currentUnknownList.split('\n').filter(l => l.trim());
-              let unknownTable = '| # | URL | Status | Note |\n|---|---|---|---|\n';
-              unknownLines.forEach((line, i) => {
-                const parts = line.split(' | ');
-                const note = parts.slice(2).join(' | ');
-                unknownTable += `| ${i + 1} | ${parts[0] || ''} | ${parts[1] || ''} | ${note || ''} |\n`;
-              });
-              unknownSection = `\n<details>\n<summary>❓ Unknown (${unknownCount}) — click to expand</summary>\n\n${unknownTable}\n</details>\n`;
-            }
-
-            let protectedSection = '';
-            if (protectedCount > 0 && currentProtectedList) {
-              const protectedLines = currentProtectedList.split('\n').filter(l => l.trim());
-              let protectedTable = '| # | URL | Status | Note |\n|---|---|---|---|\n';
-              protectedLines.forEach((line, i) => {
-                const parts = line.split(' | ');
-                const note = parts.slice(2).join(' | ');
-                protectedTable += `| ${i + 1} | ${parts[0] || ''} | ${parts[1] || ''} | ${note || ''} |\n`;
-              });
-              protectedSection = `\n<details>\n<summary>🛡️ Protected (${protectedCount}) — click to expand</summary>\n\n${protectedTable}\n</details>\n`;
-            }
-
-            const statusIcon = hasBroken && !alreadyResolved
-              ? (remediationPr ? '🟠' : '🔴')
-              : shutdownCount > 0 ? (lifecycleRemediationPr ? '🟠' : '🟣') : needsMonitoring ? '🟡' : '🟢';
-            const statusText = hasBroken && !alreadyResolved
-              ? (remediationPr ? 'automatic endpoint cleanup PR awaiting checks' : `${brokenCount} confirmed dead API endpoint${brokenCount > 1 ? 's' : ''} detected`)
-              : shutdownCount > 0
-                ? (lifecycleRemediationPr ? 'provider lifecycle cleanup PR awaiting checks' : shutdownCount + ' provider lifecycle notice(s) need review')
-                : needsMonitoring
-                  ? 'no confirmed dead endpoints; incomplete coverage or inconclusive results are monitored, not automatic review requests'
-                  : 'all recorded API endpoints and documentation links responded successfully';
-
-            const lines = [
-              '<!-- apidex-link-health-dashboard -->',
-              '',
-              `## ${statusIcon} Link Health Status: ${statusText}`,
-              '',
-              `**Last checked**: ${today}`,
-              `**Workflow run**: [#${context.runNumber}](${runUrl})`,
-              `**Trigger**: \`${context.eventName}\``,
-              '',
-              '---',
-              '',
-              '### 📊 Catalog coverage (scan snapshot)',
-              '',
-              `**Catalog:** ${catalogTotal.toLocaleString('en-US')} entries; ${catalogEndpoints.toLocaleString('en-US')} with a recorded endpoint (${coverage}%).`,
-              `**Without a recorded endpoint:** ${(catalogTotal - catalogEndpoints).toLocaleString('en-US')} — endpoint health not verified.`,
-              '',
-              '### API endpoint health',
-              '',
-              '| Category | Count | Description |',
-              '|---|---|---|',
-              `| ✅ Successful HTTP response | ${okCount} | 2xx response; not an authenticated functional test |`,
-              `| 🛡️ Protected | ${protectedCount} | HTTP 401/403/418/429 or WAF; availability not confirmed |`,
-              `| ⚠️ Warning | ${warnCount} | Timeout/DNS/SSL issues (may be temporary) |`,
-              `| ❌ Error | ${errCount} | Server errors (5xx) |`,
-              `| ❓ Unknown | ${unknownCount} | Unrecognized status codes (needs review) |`,
-              `| 💀 Confirmed dead at scan time | ${brokenCount} | Confirmed 404/410/DNS or parked; resolved incidents are noted below |`,
-              '',
-              `**Confirmed successful responses**: ${okCount} / ${checkedEndpoints} checked endpoint entries`,
-              '',
-              '### Documentation reachability (unique URLs)',
-              '',
-              '| Result | Count |',
-              '|---|---:|',
-              `| Total documentation URLs checked | ${docsTotal} |`,
-              `| Reachable (2xx, no detected challenge) | ${docsReachable} |`,
-              `| Access restricted / WAF | ${docsStates.access_restricted || 0} |`,
-              `| Not found (404/410) | ${docsStates.not_found || 0} |`,
-              `| Server error | ${docsStates.server_error || 0} |`,
-              `| Network / timeout / TLS / DNS | ${docsStates.network_error || 0} |`,
-              `| Parked / suspended page | ${docsStates.parked_or_suspended || 0} |`,
-              `| Unsafe URL (blocked) | ${docsStates.unsafe_url || 0} |`,
-              `| Other HTTP result | ${docsStates.other_http || 0} |`,
-              `| Total inconclusive or unsuccessful | ${shutdownInconclusive} |`,
-              '',
-              'Documentation results are not API availability or deletion evidence; the scheduled scan retries these URLs. Only scoped lifecycle notices or confirmed endpoint incidents enter remediation.',
-              '',
-              '### Lifecycle signals',
-              '',
-              '| Signal | Count |',
-              '|---|---:|',
-              `| Current-provider / current-API | ${shutdownCount} |`,
-              `| Legacy version (informational) | ${legacyNoticeCount} |`,
-              `| Unrelated third-party reference | ${externalReferenceCount} |`,
-              `**Protected / inconclusive endpoints**: ${protectedCount} endpoint(s); these do not count as confirmed healthy`,
-              '',
-              '---',
-              '',
-              shutdownSection,
-              brokenSection,
-              errorSection,
-              warningSection,
-              unknownSection,
-              protectedSection,
-              '',
-              '---',
-              '',
-              '### 📋 How This Works',
-              '',
-              '- 🔄 This report is **automatically updated daily** at 00:00 UTC in GitHub Discussions',
-              '- 🛡️ API endpoints with access protection (401/403/429) are reported as protected/inconclusive, never as dead.',
-              '- 💀 Only confirmed 404/410 and dead-DNS URLs in the explicit API Endpoint column can enter the automated cleanup PR; documentation URLs never trigger API removal.',
-              '- 🟣 Current-provider/current-API retirement signals create a focused bot PR only when a successful documentation fetch maps unambiguously to one catalog row. The central Agent merges after required checks; the linked issue closes on merge. Ambiguous/shared docs remain open for review.',
-              '- ❌ Server errors (5xx) may be temporary outages',
-              '- ⚠️ Warnings include SSL/timeout issues that are often transient',
-              `- 📦 Full report available as [workflow artifact](${runUrl})`,
-              '',
-              `> *Last updated by [Link Checker workflow](${runUrl}) on ${today}*`
-            ];
-            const body = lines.join('\n');
-
-            const ANNOUNCEMENTS_CAT_ID = 'DIC_kwDOSWlqhM4C8fwq';
-            const findQuery = `
-              query($owner: String!, $name: String!, $catId: ID!) {
-                repository(owner: $owner, name: $name) {
-                  id
-                  discussions(last: 100, categoryId: $catId) {
-                    nodes {
-                      id
-                      number
-                      title
-                      url
-                      body
-                    }
-                  }
-                }
-              }
-            `;
-            const result = await github.graphql(findQuery, {
-              owner: context.repo.owner,
-              name: context.repo.repo,
-              catId: ANNOUNCEMENTS_CAT_ID
-            });
-
-            const discussions = result.repository.discussions.nodes || [];
-            const targetDiscussion = discussions.find(d => String(d.body || '').includes('<!-- apidex-link-health-dashboard -->')) || discussions.find(d =>
-              d.title.includes('Link Health Status') || d.title.includes('Live Dashboard')
-            );
-
-            if (targetDiscussion) {
-              const updateMutation = `
-                mutation($id: ID!, $title: String!, $body: String!) {
-                  updateDiscussion(input: { discussionId: $id, title: $title, body: $body }) {
-                    discussion {
-                      id
-                      url
-                    }
-                  }
-                }
-              `;
-              await github.graphql(updateMutation, {
-                id: targetDiscussion.id,
-                title: dynamicTitle,
-                body: body
-              });
-              console.log(`Updated Discussion #${targetDiscussion.number}: ${targetDiscussion.url}`);
-            } else {
-              const createMutation = `
-                mutation($repoId: ID!, $catId: ID!, $title: String!, $body: String!) {
-                  createDiscussion(input: { repositoryId: $repoId, categoryId: $catId, title: $title, body: $body }) {
-                    discussion {
-                      id
-                      number
-                      url
-                    }
-                  }
-                }
-              `;
-              const createRes = await github.graphql(createMutation, {
-                repoId: result.repository.id,
-                catId: ANNOUNCEMENTS_CAT_ID,
-                title: dynamicTitle,
-                body: body
-              });
-              console.log(`Created Discussion #${createRes.createDiscussion.discussion.number}: ${createRes.createDiscussion.discussion.url}`);
-            }
+            await require(`${process.env.RUNNER_TEMP}/apidex-link-checker/dashboard.cjs`).updateDashboard({ github, context });

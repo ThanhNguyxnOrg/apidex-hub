@@ -74,6 +74,7 @@ python scripts/check_links.py
 python scripts/verify_links_playwright.py
 python scripts/check_shutdown_signals.py --output scripts/shutdown_signals.json
 python -m unittest discover -s scripts/tests -v
+node --test scripts/tests/link-checker.test.cjs
 python -m py_compile scripts/*.py
 ```
 

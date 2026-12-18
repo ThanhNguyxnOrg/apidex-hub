@@ -42,16 +42,16 @@ class ApiEndpointSchemaTests(unittest.TestCase):
         checker = (root / "scripts" / "check_links.py").read_text(encoding="utf-8")
         health = (root / "scripts" / "link_health.py").read_text(encoding="utf-8")
         verifier = (root / "scripts" / "verify_links_playwright.py").read_text(encoding="utf-8")
-        workflow = (root / ".github" / "workflows" / "link-checker.yml").read_text(encoding="utf-8")
+        dashboard = (root / "scripts" / "link-checker" / "dashboard.cjs").read_text(encoding="utf-8")
 
         self.assertIn("Confirmed successful responses:", checker)
         self.assertIn("Protected/inconclusive responses:", checker)
         self.assertNotIn("APIs still work", checker)
         self.assertIn("availability is not confirmed", health)
         self.assertIn("not treated as confirmed working or dead", verifier)
-        self.assertIn("availability not confirmed", workflow)
-        self.assertIn("these do not count as confirmed healthy", workflow)
-        self.assertNotIn("HTTP 403/429 — bot protection (API still works)", workflow)
+        self.assertIn("availability not confirmed", dashboard)
+        self.assertIn("these do not count as confirmed healthy", dashboard)
+        self.assertNotIn("HTTP 403/429 — bot protection (API still works)", dashboard)
 
     def test_health_checker_never_probes_legacy_or_documentation_only_rows(self):
         with tempfile.TemporaryDirectory() as temporary:
