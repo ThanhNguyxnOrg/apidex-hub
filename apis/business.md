@@ -53,6 +53,7 @@
 | **Klaviyo** | Email and SMS marketing automation data API. | 🔑 ApiKey | ✅ | [Link](https://developers.klaviyo.com/) |
 | **KontragentPro** | Russian company data from state registers by INN or OGRN: profile, finances, timeline | No | ✅ | [Link](https://kontragentpro.ru/api/v2/docs) |
 | **koomalooma Partner** | This is the koomalooma Partner API. koomalooma is the first Loyalty BPaaS (Business Process as a Service) for mobile | 🔑 ApiKey | ✅ | [Link](https://koomalooma.com) |
+| **Leadsets** | B2B contact and company data API and remote MCP server for AI agents: people and company search, enrichment and email verification. | 🔑 ApiKey | ✅ | [Link](https://www.leadsets.ai/docs/quickstart) |
 | **Legal Sandbox Georgia** | Find verified legal specialists in Georgia from natural-language queries | No | ✅ | [Link](https://legal.ge/api/openapi.json) |
 | **Loket.nl** | **Is this your first time here? Please check out our [introduction to Loket (API)](./Introduction)** **The initial lo | 🔒 OAuth | ✅ | [Link](https://loket.nl) |
 | **Markbase** | Search 14M+ USPTO trademarks with fuzzy search and autocomplete | No | ✅ | [Link](https://markbase.co) |
