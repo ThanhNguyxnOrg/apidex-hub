@@ -68,6 +68,7 @@
 | **Ontraport** | Ontraport API for marketing automation. | 🔑 ApiKey | ✅ | [Link](https://api.ontraport.com) |
 | **OSIsoft PI Web** | Swagger Spec file that describes PI Web API | No | ✅ | [Link](https://techsupport.osisoft.com) |
 | **Pendo Feedback** | Official API. | 🔑 ApiKey | ✅ | [Link](https://pendo.io) |
+| **Peeve** | Customer support API for Peeve, an AI customer support agent: conversations, hand-offs, contacts and leads. | 🔑 ApiKey | ✅ | [Link](https://docs.peeve.ai/openapi/v1.json) |
 | **PeopleDataLabs** | Person and company data enrichment for B2B. | 🔑 ApiKey | ✅ | [Link](https://www.peopledatalabs.com/) |
 | **PeopleSearch** | People and company search in plain English, with verified work emails and email verification | 🔑 ApiKey | ✅ | [Link](https://peoplesearch.im/developers) |
 | **Personnel Data** | API for reading and writing personnel data incl. data about attendances and absences | 🔑 ApiKey | ✅ | [Link](https://personio.de) |
