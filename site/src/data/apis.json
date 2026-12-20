@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-20T04:35:33.323754+00:00",
+    "generated_at": "2026-12-20T07:15:02.821338+00:00",
     "source": "README.md",
-    "total_apis": 4252,
+    "total_apis": 4253,
     "total_categories": 70,
     "no_auth_count": 1580,
-    "api_key_count": 2409,
+    "api_key_count": 2410,
     "oauth_count": 263,
-    "https_count": 4161,
+    "https_count": 4162,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -4040,7 +4040,7 @@
       "id": "business",
       "emoji": "💼",
       "name": "Business",
-      "api_count": 93,
+      "api_count": 94,
       "apis": [
         {
           "name": "Apacta",
@@ -4644,6 +4644,15 @@
           "endpoint": "",
           "documentation_url": "https://pendo.io",
           "link": "https://pendo.io"
+        },
+        {
+          "name": "Peeve",
+          "description": "Customer support API for Peeve, an AI customer support agent: conversations, hand-offs, contacts and leads.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://docs.peeve.ai/openapi/v1.json",
+          "link": "https://docs.peeve.ai/openapi/v1.json"
         },
         {
           "name": "PeopleDataLabs",
