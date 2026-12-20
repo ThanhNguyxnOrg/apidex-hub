@@ -107,5 +107,10 @@
 | **Hyperbolic AI** | OpenAI-compatible inference API for open models, with serverless GPU inference and integrations for common AI frameworks. | 🔑 ApiKey | ✅ | [Link](https://www.hyperbolic.ai/docs/inference/integrations) |
 | **Nebius Token Factory** | OpenAI-compatible inference API for open models, with dedicated endpoints, autoscaling, batch inference and production deployment options. | 🔑 ApiKey | ✅ | [Link](https://dev.nebius.com/token-factory) |
 | **Novita AI** | Serverless inference API for open-source LLMs and dedicated model endpoints, with per-model input/output pricing. | 🔑 ApiKey | ✅ | [Link](https://novita.ai/llm-api) |
+
+| API Name | Description | Auth | HTTPS | API Endpoint | Documentation |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **Kunavo Pricing Feed** | Free JSON feed of model IDs, USD rates, billing units and long-context tiers for cost estimates. Model inference is billed separately. | No | ✅ | [Endpoint](https://kunavo.com/pricing.json) | [Docs](https://cooldk.github.io/kunavo-examples/pricing-feed/) |
+
 [⬆ Back to Table of Contents](../README.md#table-of-contents)
 
