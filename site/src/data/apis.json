@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-20T07:15:02.821338+00:00",
+    "generated_at": "2026-12-21T02:39:20.048232+00:00",
     "source": "README.md",
-    "total_apis": 4253,
+    "total_apis": 4254,
     "total_categories": 70,
-    "no_auth_count": 1580,
+    "no_auth_count": 1581,
     "api_key_count": 2410,
     "oauth_count": 263,
-    "https_count": 4162,
+    "https_count": 4163,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -17286,7 +17286,7 @@
       "id": "games-comics",
       "emoji": "🎮",
       "name": "Games & Comics",
-      "api_count": 149,
+      "api_count": 150,
       "apis": [
         {
           "name": "akshaykumar-rest",
@@ -18529,6 +18529,15 @@
           "endpoint": "",
           "documentation_url": "https://tickermint.cards/developers",
           "link": "https://tickermint.cards/developers"
+        },
+        {
+          "name": "TypeMatchup",
+          "description": "Read-only Pokémon search by name and type, returning types and generation.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://www.typematchup.org/openapi.json",
+          "link": "https://www.typematchup.org/openapi.json"
         },
         {
           "name": "Universalis",
