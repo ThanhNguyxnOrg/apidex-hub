@@ -32,6 +32,7 @@
 | **Bithumb** | Cryptocurrency Trading Platform | 🔑 ApiKey | ✅ | [Link](https://apidocs.bithumb.com/) |
 | **Bitmex** | Exchange for Trading Cryptocurrencies. | 🔑 ApiKey | ✅ | [Link](https://www.bitmex.com/app/apiOverview) |
 | **BitPanda** | Cryptocurrency Information | 🔑 ApiKey | ✅ | [Link](https://developers.bitpanda.com) |
+| **Bitpont Public Swap Markets** | Public, read-only directory of swap pairs by network and token address. Execution requires a separate live quote. | No | ✅ | [Link](https://www.bitpont.com/help/ai-agents/browse-directional-swap-markets/) |
 | **BlazePhoenix** | On-chain DEX aggregator quotes and route execution data | No | ✅ | [Link](https://blazephoenix.xyz/api) |
 | **Block** | Bitcoin Payment, Wallet & Transaction Data. | 🔑 ApiKey | ✅ | [Link](https://block.io/docs/basic) |
 | **Block Lottos** | On-chain lottery, draw history, jackpot and advertising endpoints | No | ✅ | [Link](https://blocklottos.com/openapi.json) |
