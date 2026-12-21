@@ -1,22 +1,22 @@
 {
   "meta": {
-    "generated_at": "2026-12-21T02:39:20.048232+00:00",
+    "generated_at": "2026-12-21T05:57:21.405142+00:00",
     "source": "README.md",
-    "total_apis": 4254,
+    "total_apis": 4256,
     "total_categories": 70,
-    "no_auth_count": 1581,
+    "no_auth_count": 1583,
     "api_key_count": 2410,
     "oauth_count": 263,
-    "https_count": 4163,
+    "https_count": 4165,
     "https_percentage": 98,
-    "api_endpoint_count": 3
+    "api_endpoint_count": 4
   },
   "categories": [
     {
       "id": "ai-llm-models",
       "emoji": "🤖",
       "name": "AI Models & LLM Providers",
-      "api_count": 104,
+      "api_count": 105,
       "apis": [
         {
           "name": "1ClickImpact (AI Energy)",
@@ -953,6 +953,15 @@
           "endpoint": "",
           "documentation_url": "https://novita.ai/llm-api",
           "link": "https://novita.ai/llm-api"
+        },
+        {
+          "name": "Kunavo Pricing Feed",
+          "description": "Free JSON feed of model IDs, USD rates, billing units and long-context tiers for cost estimates. Model inference is billed separately.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "https://kunavo.com/pricing.json",
+          "documentation_url": "https://cooldk.github.io/kunavo-examples/pricing-feed/",
+          "link": "https://cooldk.github.io/kunavo-examples/pricing-feed/"
         }
       ]
     },
@@ -5629,7 +5638,7 @@
       "id": "cryptocurrency",
       "emoji": "🪙",
       "name": "Cryptocurrency",
-      "api_count": 174,
+      "api_count": 175,
       "apis": [
         {
           "name": "0x",
@@ -5900,6 +5909,15 @@
           "endpoint": "",
           "documentation_url": "https://developers.bitpanda.com",
           "link": "https://developers.bitpanda.com"
+        },
+        {
+          "name": "Bitpont Public Swap Markets",
+          "description": "Public, read-only directory of swap pairs by network and token address. Execution requires a separate live quote.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://www.bitpont.com/help/ai-agents/browse-directional-swap-markets/",
+          "link": "https://www.bitpont.com/help/ai-agents/browse-directional-swap-markets/"
         },
         {
           "name": "BlazePhoenix",

@@ -192,7 +192,7 @@ print(response.json()['fact'])
 
 ## <a name="table-of-contents"></a>📊 API Catalog
 
-We maintain a curated catalog of **4,254** public APIs across **70** categories; **3** of them have a recorded API endpoint, and the rest link to official documentation. You can browse the categories directly:
+We maintain a curated catalog of **4,256** public APIs across **70** categories; **4** of them have a recorded API endpoint, and the rest link to official documentation. You can browse the categories directly:
 
 | Category | Category | Category |
 | --- | --- | --- |
