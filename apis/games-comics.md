@@ -140,6 +140,7 @@
 | **TETR.IO** | TETR.IO Tetra Channel API. | No | ✅ | [Link](https://tetr.io/about/api/) |
 | **TheGamestracker** | Game servers informations in JSON format | 🔑 ApiKey | ✅ | [Link](https://thegamestracker.com/server-info-api) |
 | **TickerMint** | Daily market prices and price history for Pokémon, One Piece, Lorcana and Yu-Gi-Oh cards | No | ✅ | [Link](https://tickermint.cards/developers) |
+| **TypeMatchup** | Read-only Pokémon search by name and type, returning types and generation. | No | ✅ | [Link](https://www.typematchup.org/openapi.json) |
 | **Universalis** | Final Fantasy XIV market board data. | No | ✅ | [Link](https://universalis.app/docs/index.html) |
 | **Valorant** | Valorant game data (unofficial). | No | ✅ | [Link](https://valorant-api.com/) |
 | **Wargaming.net** | Wargaming.net info and stats. | 🔑 ApiKey | ✅ | [Link](https://developers.wargaming.net/) |
