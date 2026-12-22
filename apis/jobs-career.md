@@ -35,6 +35,7 @@
 | **Search.gov jobs** | Tap into a list of current jobs openings with the United States government | No | ✅ | [Link](https://search.gov/developer/jobs.html) |
 | **Techmap** | Job postings from 185 sources in 250 countries and territories, with an archive since 2020 | 🔑 ApiKey | ✅ | [Link](https://api.techmap.io/jobs-api) |
 | **TechRole Index** | Russian IT profession, vacancy publication and salary aggregates | No | ✅ | [Link](https://techrole.ru/open-data-daily) |
+| **The Jobs API** | Search US and Canadian job postings and track changes. RapidAPI Basic includes 250 jobs and 25 requests a month. | 🔑 ApiKey | ✅ | [Link](https://rapidapi.com/thejobsapi/api/the-jobs-api-us-canada-job-search) |
 | **The Muse** | Job search and company data. | 🔑 ApiKey | ✅ | [Link](https://www.themuse.com/developers/api/v2) |
 | **Upwork** | Freelance job board and management system. | 🔐 OAuth | ✅ | [Link](https://developers.upwork.com/) |
 | **USAJOBS** | US government job listings. | 🔑 ApiKey | ✅ | [Link](https://developer.usajobs.gov/) |
