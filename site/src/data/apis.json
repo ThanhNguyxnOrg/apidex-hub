@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-21T05:57:21.405142+00:00",
+    "generated_at": "2026-12-23T06:05:21.545413+00:00",
     "source": "README.md",
-    "total_apis": 4256,
+    "total_apis": 4259,
     "total_categories": 70,
-    "no_auth_count": 1583,
-    "api_key_count": 2410,
+    "no_auth_count": 1584,
+    "api_key_count": 2412,
     "oauth_count": 263,
-    "https_count": 4165,
+    "https_count": 4168,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -4049,7 +4049,7 @@
       "id": "business",
       "emoji": "💼",
       "name": "Business",
-      "api_count": 94,
+      "api_count": 95,
       "apis": [
         {
           "name": "Apacta",
@@ -4104,6 +4104,15 @@
           "endpoint": "",
           "documentation_url": "https://avaza.com",
           "link": "https://avaza.com"
+        },
+        {
+          "name": "B2B Influencers",
+          "description": "Find creators, newsletters and podcasts by topic and research past sponsor mentions.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://b2binfluencer.marketing/for-agents/",
+          "link": "https://b2binfluencer.marketing/for-agents/"
         },
         {
           "name": "BambooHR",
@@ -22311,7 +22320,7 @@
       "id": "jobs-career",
       "emoji": "💼",
       "name": "Jobs & Career",
-      "api_count": 40,
+      "api_count": 42,
       "apis": [
         {
           "name": "Adzuna",
@@ -22420,6 +22429,15 @@
           "endpoint": "",
           "documentation_url": "https://findwork.dev/developers/",
           "link": "https://findwork.dev/developers/"
+        },
+        {
+          "name": "Google Jobs API",
+          "description": "Unofficial Google Jobs search results (title, company, location, salary, apply links) as JSON.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://apify.com/johnvc/google-jobs-scraper",
+          "link": "https://apify.com/johnvc/google-jobs-scraper"
         },
         {
           "name": "freehire",
@@ -22609,6 +22627,15 @@
           "endpoint": "",
           "documentation_url": "https://techrole.ru/open-data-daily",
           "link": "https://techrole.ru/open-data-daily"
+        },
+        {
+          "name": "The Jobs API",
+          "description": "Search US and Canadian job postings and track changes. RapidAPI Basic includes 250 jobs and 25 requests a month.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://rapidapi.com/thejobsapi/api/the-jobs-api-us-canada-job-search",
+          "link": "https://rapidapi.com/thejobsapi/api/the-jobs-api-us-canada-job-search"
         },
         {
           "name": "The Muse",
