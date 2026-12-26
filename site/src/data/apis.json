@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-26T06:56:33.761661+00:00",
+    "generated_at": "2026-12-26T06:59:10.929141+00:00",
     "source": "README.md",
-    "total_apis": 4260,
+    "total_apis": 4261,
     "total_categories": 70,
     "no_auth_count": 1584,
-    "api_key_count": 2413,
+    "api_key_count": 2414,
     "oauth_count": 263,
-    "https_count": 4169,
+    "https_count": 4170,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -32773,7 +32773,7 @@
       "id": "social",
       "emoji": "💬",
       "name": "Social",
-      "api_count": 94,
+      "api_count": 95,
       "apis": [
         {
           "name": "Amazon CloudSearch",
@@ -33305,6 +33305,15 @@
           "endpoint": "",
           "documentation_url": "https://ritekit.com",
           "link": "https://ritekit.com"
+        },
+        {
+          "name": "SeedTopic",
+          "description": "Free Reddit catalog and subreddit-rule lookups, plus 0-credit order previews; post/comment execution is paid via USD credits.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://seedtopic.com/api-docs?lang=en",
+          "link": "https://seedtopic.com/api-docs?lang=en"
         },
         {
           "name": "Seller Service Metrics API",
