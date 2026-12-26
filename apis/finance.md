@@ -130,6 +130,7 @@
 | **Top 5 Stocks** | Daily AI-ranked stock and crypto watchlists | No | ✅ |  | [Docs](https://top5stocks.netlify.app/developers) |
 | **Tradematic Cloud** | Official API. | 🔑 ApiKey | ✅ |  | [Docs](https://tradematic.com) |
 | **Tradier** | US equity/option market data (delayed, intraday, historical) | 🔐 OAuth | ✅ |  | [Docs](https://developer.tradier.com) |
+| **Trifecta Signals** | Free keyless JSON data feeds: a daily market sentiment gauge (0-100), a daily market oscillator, US consumer health and CPI inflation category data, and a Sharpe ratio lookup for US stocks and ETFs. | No | ✅ |  | [Docs](https://docs.trifectasignals.com/api/mcp) |
 | **Twelve Data** | Stock market data (real-time & historical) | 🔑 ApiKey | ✅ |  | [Docs](https://twelvedata.com/) |
 | **UN Comtrade** | UN Comtrade+: international goods trade statistics by reporter, partner, HS commodity, year. | 🔑 ApiKey | ✅ |  | [Docs](https://comtradeplus.un.org/) |
 | **Undertow** | Public market-depth and sized exit estimates, not executable quotes | No | ✅ |  | [Docs](https://liquilens-undertow.com/developers/) |
