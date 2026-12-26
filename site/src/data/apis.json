@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-23T06:05:21.545413+00:00",
+    "generated_at": "2026-12-26T06:56:33.761661+00:00",
     "source": "README.md",
-    "total_apis": 4259,
+    "total_apis": 4260,
     "total_categories": 70,
     "no_auth_count": 1584,
-    "api_key_count": 2412,
+    "api_key_count": 2413,
     "oauth_count": 263,
-    "https_count": 4168,
+    "https_count": 4169,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -37245,7 +37245,7 @@
       "id": "video",
       "emoji": "📹",
       "name": "Video",
-      "api_count": 74,
+      "api_count": 75,
       "apis": [
         {
           "name": "Amazon Kinesis Firehose",
@@ -37525,6 +37525,15 @@
           "endpoint": "",
           "documentation_url": "https://github.com/shadowoff09/lucifer-quotes",
           "link": "https://github.com/shadowoff09/lucifer-quotes"
+        },
+        {
+          "name": "Magic Hour",
+          "description": "Generate and edit video, images and audio: image-to-video, face swap, lip sync, video translation (free credits to start).",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://magichour.ai/api",
+          "link": "https://magichour.ai/api"
         },
         {
           "name": "MCU Countdown",
