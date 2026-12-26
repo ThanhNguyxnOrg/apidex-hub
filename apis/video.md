@@ -33,6 +33,7 @@
 | **KinoPipe** | Typed hosted video editing operations for agents and automation | 🔑 ApiKey | ✅ | [Link](https://kinopipe.com/docs) |
 | **KPainter** | Create video, image, and interactive app outputs from prompts or source files | 🔑 ApiKey | ✅ | [Link](https://api.kpainter.ai/openapi/v1/docs) |
 | **Lucifer Quotes** | Returns Lucifer quotes | No | ✅ | [Link](https://github.com/shadowoff09/lucifer-quotes) |
+| **Magic Hour** | Generate and edit video, images and audio: image-to-video, face swap, lip sync, video translation (free credits to start). | 🔑 ApiKey | ✅ | [Link](https://magichour.ai/api) |
 | **MCU Countdown** | A Countdown to the next MCU Film | No | ✅ | [Link](https://github.com/DiljotSG/MCU-Countdown) |
 | **Movie Quote** | Random Movie and Series Quotes | No | ✅ | [Link](https://github.com/F4R4N/movie-quote/) |
 | **Movie Reviews API** | With the Movie Reviews API, you can search New York Times movie reviews by keyword and get lists of NYT Critics' Picks. | 🔑 ApiKey | ✅ | [Link](https://raw.githubusercontent.com/nytimes/public_api_specs/master/movie_reviews/movie_reviews_v2.json) |
