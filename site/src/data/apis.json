@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-26T06:59:10.929141+00:00",
+    "generated_at": "2026-12-26T17:19:28.828717+00:00",
     "source": "README.md",
-    "total_apis": 4261,
+    "total_apis": 4262,
     "total_categories": 70,
-    "no_auth_count": 1584,
+    "no_auth_count": 1585,
     "api_key_count": 2414,
     "oauth_count": 263,
-    "https_count": 4170,
+    "https_count": 4171,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -16,7 +16,7 @@
       "id": "ai-llm-models",
       "emoji": "🤖",
       "name": "AI Models & LLM Providers",
-      "api_count": 105,
+      "api_count": 106,
       "apis": [
         {
           "name": "1ClickImpact (AI Energy)",
@@ -602,6 +602,15 @@
           "endpoint": "",
           "documentation_url": "https://raw.githubusercontent.com/Azure/azure-rest-api-specs/master/specification/machinelearning/resource-manager/Microsoft.MachineLearning/stable/2019-10-01/workspaces.json",
           "link": "https://raw.githubusercontent.com/Azure/azure-rest-api-specs/master/specification/machinelearning/resource-manager/Microsoft.MachineLearning/stable/2019-10-01/workspaces.json"
+        },
+        {
+          "name": "MartLLM Price API",
+          "description": "Current USD prices of video, image, audio (music, text to speech, speech to text) and chat models as JSON with no key or account: `GET https://api.martllm.com/api/v1/public/prices`, filter with `?type=text`, `image`, `video` or `audio`, `?q=` words or `?model=` an id. Running a model needs an API key and prepaid credit.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://martllm.com/docs/price-api?ref=agent:apidex-hub",
+          "link": "https://martllm.com/docs/price-api?ref=agent:apidex-hub"
         },
         {
           "name": "MCP Registry",
