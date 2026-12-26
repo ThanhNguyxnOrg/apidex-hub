@@ -67,6 +67,7 @@
 | **Jina AI** | Free AI API for embeddings, reranking, and text processing. | 🔑 ApiKey | ✅ | [Link](https://jina.ai) |
 | **LangSmith** | Observability, tracing and evaluation REST API for LLM apps. | 🔑 ApiKey | ✅ | [Link](https://docs.smith.langchain.com/) |
 | **Machine Learning Workspaces Management Client** | These APIs allow end users to operate on Azure Machine Learning Workspace resources. They support CRUD operations for Azure Machine Learning Workspaces. | 🔑 ApiKey | ✅ | [Link](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/master/specification/machinelearning/resource-manager/Microsoft.MachineLearning/stable/2019-10-01/workspaces.json) |
+| **MartLLM Price API** | Current USD prices of video, image, audio (music, text to speech, speech to text) and chat models as JSON with no key or account: `GET https://api.martllm.com/api/v1/public/prices`, filter with `?type=text`, `image`, `video` or `audio`, `?q=` words or `?model=` an id. Running a model needs an API key and prepaid credit. | No | ✅ | [Link](https://martllm.com/docs/price-api?ref=agent:apidex-hub) |
 | **MCP Registry** | Official registry API for Model Context Protocol servers. | No | ✅ | [Link](https://registry.modelcontextprotocol.io/) |
 | **Mistral AI** | Open and commercial frontier LLMs including Mistral Large, Codestral, and NeMo. | 🔑 ApiKey | ✅ | [Link](https://docs.mistral.ai/) |
 | **Model Context Protocol** | Open protocol standard for LLM tool/data servers. | No | ✅ | [Link](https://modelcontextprotocol.io/) |
