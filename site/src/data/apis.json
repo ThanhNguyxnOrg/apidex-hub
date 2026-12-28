@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-26T17:19:28.828717+00:00",
+    "generated_at": "2026-12-28T08:04:52.132937+00:00",
     "source": "README.md",
-    "total_apis": 4262,
+    "total_apis": 4263,
     "total_categories": 70,
-    "no_auth_count": 1585,
+    "no_auth_count": 1586,
     "api_key_count": 2414,
     "oauth_count": 263,
-    "https_count": 4171,
+    "https_count": 4172,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -15417,7 +15417,7 @@
       "id": "finance",
       "emoji": "💰",
       "name": "Finance",
-      "api_count": 147,
+      "api_count": 148,
       "apis": [
         {
           "name": "Account and Transaction API",
@@ -16570,6 +16570,15 @@
           "endpoint": "",
           "documentation_url": "https://developer.tradier.com",
           "link": "https://developer.tradier.com"
+        },
+        {
+          "name": "Trifecta Signals",
+          "description": "Free keyless JSON data feeds: a daily market sentiment gauge (0-100), a daily market oscillator, US consumer health and CPI inflation category data, and a Sharpe ratio lookup for US stocks and ETFs.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://docs.trifectasignals.com/api/mcp",
+          "link": "https://docs.trifectasignals.com/api/mcp"
         },
         {
           "name": "Twelve Data",
