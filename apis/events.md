@@ -12,6 +12,7 @@
 | **FindLocal** | Hyper-local US events: concerts, trivia, open mics, readings, storytimes | 🔑 ApiKey | ✅ | [Link](https://findlocal.community/docs) |
 | **FRC Events** | Overview FIRST /FMS FRC Events API is a service to return relevant information about the FIRST Robotics Competition ( | No | ✅ | [Link](https://firstinspires.org) |
 | **Future Ticketing** | Sports ticketing API: fixtures, tickets, sales and season card data. | 🔑 ApiKey | ✅ | [Link](https://www.futureticketing.com/developer-api-docs/) |
+| **Korea Public Events** | Daily-updated list and keyless JSON API of Korean public institution giveaway events, deadlines and guides. | No | ✅ | [Link](https://maldives7700-commits.github.io/openapi.json) |
 | **Luma** | Event creation and attendee APIs. | 🔑 ApiKey | ✅ | [Link](https://docs.luma.com/) |
 | **No Stairs Please** | Public venue search is available anonymously (limited to four venue reveals); account features and expanded access use OAuth 2.1. | No / OAuth 2.1 | ✅ | [Link](https://nostairsplease.com/mcp) |
 | **OpenAgenda** | Event agenda and discovery API. | 🔑 ApiKey | ✅ | [Link](https://developers.openagenda.com/) |
