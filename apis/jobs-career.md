@@ -14,6 +14,7 @@
 | **DevITjobs** | Jobs for software developers | No | ✅ | [Link](https://devitjobs.us/api/jobsLight) |
 | **DevITjobs UK** | Jobs with GraphQL. | No | ✅ | [Link](https://devitjobs.uk/job_feed.xml) |
 | **Findwork** | Job board. | 🔑 ApiKey | ✅ | [Link](https://findwork.dev/developers/) |
+| **Frontrunner Jobs** | Search open jobs worldwide by place, pay, level, remote status and visa sponsorship | No | ✅ | [Link](https://jobsfrontrunner.com/developers) |
 | **Google Jobs API** | Unofficial Google Jobs search results (title, company, location, salary, apply links) as JSON. | 🔑 ApiKey | ✅ | [Link](https://apify.com/johnvc/google-jobs-scraper) |
 | **freehire** | Open-source search engine aggregating tech jobs from company ATS boards | No | ✅ | [Link](https://freehire.dev/docs/api) |
 | **Greenhouse** | Official job board API for company openings and postings. | No | ✅ | [Link](https://developers.greenhouse.io/) |
