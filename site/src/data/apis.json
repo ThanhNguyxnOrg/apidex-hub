@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2026-12-29T18:11:38.435304+00:00",
+    "generated_at": "2026-12-30T04:56:26.998426+00:00",
     "source": "README.md",
-    "total_apis": 4264,
+    "total_apis": 4265,
     "total_categories": 70,
-    "no_auth_count": 1587,
+    "no_auth_count": 1588,
     "api_key_count": 2414,
     "oauth_count": 263,
-    "https_count": 4173,
+    "https_count": 4174,
     "https_percentage": 98,
     "api_endpoint_count": 4
   },
@@ -15175,7 +15175,7 @@
       "id": "events",
       "emoji": "🎪",
       "name": "Events",
-      "api_count": 26,
+      "api_count": 27,
       "apis": [
         {
           "name": "Billetto",
@@ -15266,6 +15266,15 @@
           "endpoint": "",
           "documentation_url": "https://www.futureticketing.com/developer-api-docs/",
           "link": "https://www.futureticketing.com/developer-api-docs/"
+        },
+        {
+          "name": "Korea Public Events",
+          "description": "Daily-updated list and keyless JSON API of Korean public institution giveaway events, deadlines and guides. Responses also include a separate sponsored-ad object.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://maldives7700-commits.github.io/openapi.json",
+          "link": "https://maldives7700-commits.github.io/openapi.json"
         },
         {
           "name": "Luma",
