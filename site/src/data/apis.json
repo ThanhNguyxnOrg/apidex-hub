@@ -1,11 +1,11 @@
 {
   "meta": {
-    "generated_at": "2026-12-30T04:56:26.998426+00:00",
+    "generated_at": "2026-12-31T06:24:03.720774+00:00",
     "source": "README.md",
     "total_apis": 4265,
     "total_categories": 70,
-    "no_auth_count": 1588,
-    "api_key_count": 2414,
+    "no_auth_count": 1589,
+    "api_key_count": 2413,
     "oauth_count": 263,
     "https_count": 4174,
     "https_percentage": 98,
@@ -22666,12 +22666,12 @@
         },
         {
           "name": "The Jobs API",
-          "description": "Search US and Canadian job postings and track changes. RapidAPI Basic includes 250 jobs and 25 requests a month.",
-          "auth": "apiKey",
+          "description": "Filter a free daily sample of 500 US job postings by title, city, state or remote work. Live searches require a paid plan.",
+          "auth": "No",
           "https": true,
           "endpoint": "",
-          "documentation_url": "https://rapidapi.com/thejobsapi/api/the-jobs-api-us-canada-job-search",
-          "link": "https://rapidapi.com/thejobsapi/api/the-jobs-api-us-canada-job-search"
+          "documentation_url": "https://thejobsapi.com/docs#us-preview",
+          "link": "https://thejobsapi.com/docs#us-preview"
         },
         {
           "name": "The Muse",
