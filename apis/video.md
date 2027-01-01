@@ -48,6 +48,7 @@
 | **Rocketium Video** | The Rocketium video API opens up parts of the Rocketium platform so third-party developers can create and manipulate | No | ✅ | [Link](https://rocketium.com/api/) |
 | **Ron Swanson Quotes** | Television | No | ✅ | [Link](https://github.com/jamesseanwright/ron-swanson-quotes#ron-swanson-quotes-api) |
 | **Shoof Aflam** | Arabic streaming guide - search 14,000+ movies/series, get platform availability across 18 services in the Arab world | No | ✅ | [Link](https://shoofaflam.tv/api-docs/) |
+| **ShortsMonkey** | Read-only YouTube API for video rankings, outlier discovery, Shorts/long-form filtering, and individual video metrics. Free REST access includes 10 data calls per account per day. | 🔑 ApiKey | ✅ | [Link](https://www.shortsmonkey.com/en/docs) |
 | **Shotstack** | Cloud video editing API to create and render videos programmatically | 🔑 ApiKey | ✅ | [Link](https://shotstack.io/) |
 | **SponsorBlock** | Crowdsourced YouTube sponsor segments and skip timestamps (**No Auth**). | No | ✅ | [Link](https://wiki.sponsor.ajay.app/w/API_Docs) |
 | **STAPI** | Information on all things Star Trek. | No | No | [Link](http://stapi.co) |
