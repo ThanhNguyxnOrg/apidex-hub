@@ -27,6 +27,7 @@
 | **LangSearch** | Web-search and page-content API with a $0 plan covering all supported features, subject to a daily token allowance and request limits. | 🔑 ApiKey | ✅ | [Link](https://langsearch.com/pricing) |
 | **Olostep** | AI-native web search, scraping, and crawling API that delivers clean, structured, real-time web data. Used by top AI companies. | 🔑 ApiKey | ✅ | [Link](https://www.olostep.com) |
 | **Owler** | Search for information on companies using a website or company name and get access to Company Data, News, Blog Posts, | 🔑 ApiKey | ✅ | [Link](https://owler.com) |
+| **PageFacet** | Capture desktop or mobile screenshots, Markdown, and design tokens from a URL. New accounts get $0.30 in one-time credit, enough for 100 single-viewport captures. | 🔑 ApiKey | ✅ | [Link](https://pagefacet.dev/docs) |
 | **Piloterr** | Piloterr web scraping API handles headless browsers, rotates proxies for you, and offers json-parsed data extraction. | 🔑 ApiKey | ✅ | [Link](https://www.piloterr.com) |
 | **Scrapeboss** | Return developer friendly JSON data for almost any article. | No | ✅ | [Link](https://scrapeboss.com/) |
 | **ScraperAPI** | Proxy and web scraping API that handles browsers, proxies, and CAPTCHAs automatically. | 🔑 ApiKey | ✅ | [Link](https://www.scraperapi.com/documentation/) |
