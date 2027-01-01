@@ -1,15 +1,15 @@
 {
   "meta": {
-    "generated_at": "2027-01-01T01:54:35.801202+00:00",
+    "generated_at": "2027-01-01T01:59:13.810005+00:00",
     "source": "README.md",
-    "total_apis": 4266,
+    "total_apis": 4265,
     "total_categories": 70,
-    "no_auth_count": 1589,
+    "no_auth_count": 1588,
     "api_key_count": 2414,
     "oauth_count": 263,
-    "https_count": 4175,
+    "https_count": 4174,
     "https_percentage": 98,
-    "api_endpoint_count": 4
+    "api_endpoint_count": 3
   },
   "categories": [
     {
@@ -3529,7 +3529,7 @@
       "id": "blockchain-web3",
       "emoji": "⛓️",
       "name": "Blockchain & Web3",
-      "api_count": 32,
+      "api_count": 31,
       "apis": [
         {
           "name": "Ankr RPC",
@@ -3800,15 +3800,6 @@
           "endpoint": "",
           "documentation_url": "https://docs.watchdata.io/",
           "link": "https://docs.watchdata.io/"
-        },
-        {
-          "name": "Melega Space",
-          "description": "Read-only public beta API for Web3 project and market discovery. Reasonable non-commercial polling only; attribution to Melega Space required.",
-          "auth": "No",
-          "https": true,
-          "endpoint": "https://melega.space/api/public/platform/catalogue",
-          "documentation_url": "https://melega.space/developers",
-          "link": "https://melega.space/developers"
         },
         {
           "name": "TronixRent Public TRON Resource Quotes",
