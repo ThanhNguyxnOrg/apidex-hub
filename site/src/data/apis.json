@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2027-01-01T12:57:35.557719+00:00",
+    "generated_at": "2027-01-01T14:42:38.141654+00:00",
     "source": "README.md",
-    "total_apis": 4266,
+    "total_apis": 4267,
     "total_categories": 70,
-    "no_auth_count": 1588,
+    "no_auth_count": 1589,
     "api_key_count": 2415,
     "oauth_count": 263,
-    "https_count": 4175,
+    "https_count": 4176,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -31847,7 +31847,7 @@
       "id": "shopping",
       "emoji": "🛍️",
       "name": "Shopping",
-      "api_count": 105,
+      "api_count": 106,
       "apis": [
         {
           "name": "AdSense Management API",
@@ -32676,6 +32676,15 @@
           "endpoint": "",
           "documentation_url": "https://shopsavvy.com/data",
           "link": "https://shopsavvy.com/data"
+        },
+        {
+          "name": "Shuka Planet AI Subscription Prices API",
+          "description": "Public, read-only JSON feeds comparing AI subscription and credit prices (ChatGPT, Claude, Gemini, Grok, Cursor and more), with listing terms, sample counts and collection timestamps. Prices/stock are source-reported, not transaction-verified; the detailed ChatGPT Plus feed has incomplete CardNav coverage and marks seller verification/authorization unconfirmed. Includes separately identified Shuka Planet-operated offers. CC BY 4.0; cite Shuka Planet and the collection date.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://shukaplanet.com/api/schema/",
+          "link": "https://shukaplanet.com/api/schema/"
         },
         {
           "name": "SimplyRETS",
