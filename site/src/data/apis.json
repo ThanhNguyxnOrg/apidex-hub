@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2027-01-01T01:59:13.810005+00:00",
+    "generated_at": "2027-01-01T12:57:35.557719+00:00",
     "source": "README.md",
-    "total_apis": 4265,
+    "total_apis": 4266,
     "total_categories": 70,
     "no_auth_count": 1588,
-    "api_key_count": 2414,
+    "api_key_count": 2415,
     "oauth_count": 263,
-    "https_count": 4174,
+    "https_count": 4175,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -37281,7 +37281,7 @@
       "id": "video",
       "emoji": "📹",
       "name": "Video",
-      "api_count": 75,
+      "api_count": 76,
       "apis": [
         {
           "name": "Amazon Kinesis Firehose",
@@ -37696,6 +37696,15 @@
           "endpoint": "",
           "documentation_url": "https://shoofaflam.tv/api-docs/",
           "link": "https://shoofaflam.tv/api-docs/"
+        },
+        {
+          "name": "ShortsMonkey",
+          "description": "Read-only YouTube API for video rankings, outlier discovery, Shorts/long-form filtering, and individual video metrics. Free REST access includes 10 data calls per account per day.",
+          "auth": "apiKey",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://www.shortsmonkey.com/en/docs",
+          "link": "https://www.shortsmonkey.com/en/docs"
         },
         {
           "name": "Shotstack",
