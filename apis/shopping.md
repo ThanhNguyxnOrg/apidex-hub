@@ -94,6 +94,7 @@
 | **Shopee** | E-commerce. | 🔑 ApiKey | ✅ | [Link](https://open.shopee.com/documents?version=1) |
 | **Shopify Storefront** | Headless commerce GraphQL API for custom storefronts. | 🔑 ApiKey | ✅ | [Link](https://shopify.dev/docs/api/storefront) |
 | **ShopSavvy** | Product pricing and price history across thousands of retailers | 🔑 ApiKey | ✅ | [Link](https://shopsavvy.com/data) |
+| **Shuka Planet AI Subscription Prices API** | Public, read-only JSON feeds comparing AI subscription and credit prices (ChatGPT, Claude, Gemini, Grok, Cursor and more), with listing terms, sample counts and collection timestamps. Prices/stock are source-reported, not transaction-verified; the detailed ChatGPT Plus feed has incomplete CardNav coverage and marks seller verification/authorization unconfirmed. Includes separately identified Shuka Planet-operated offers. CC BY 4.0; cite Shuka Planet and the collection date. | No | ✅ | [Link](https://shukaplanet.com/api/schema/) |
 | **SimplyRETS** | Standardized IDX/MLS property listing feeds. | 🔑 ApiKey | ✅ | [Link](https://docs.simplyrets.com/) |
 | **SoldStack** | Sold resale listings from Poshmark with median price, days to sell and net payout after fees | 🔑 ApiKey | ✅ | [Link](https://soldstack.fly.dev/docs) |
 | **Sparepilot** | Spare parts catalog, OEM cross-references & price comparison for garden power equipment | 🔑 ApiKey | ✅ | [Link](https://sparepilot.com/developers) |
