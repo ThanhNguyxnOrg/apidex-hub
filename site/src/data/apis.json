@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated_at": "2027-01-01T14:42:38.141654+00:00",
+    "generated_at": "2027-01-02T09:12:10.082137+00:00",
     "source": "README.md",
-    "total_apis": 4267,
+    "total_apis": 4268,
     "total_categories": 70,
-    "no_auth_count": 1589,
+    "no_auth_count": 1590,
     "api_key_count": 2415,
     "oauth_count": 263,
-    "https_count": 4176,
+    "https_count": 4177,
     "https_percentage": 98,
     "api_endpoint_count": 3
   },
@@ -16,7 +16,7 @@
       "id": "ai-llm-models",
       "emoji": "🤖",
       "name": "AI Models & LLM Providers",
-      "api_count": 106,
+      "api_count": 107,
       "apis": [
         {
           "name": "1ClickImpact (AI Energy)",
@@ -566,6 +566,15 @@
           "endpoint": "",
           "documentation_url": "https://huggingface.co/docs/api-inference/index",
           "link": "https://huggingface.co/docs/api-inference/index"
+        },
+        {
+          "name": "Infron Model Catalog",
+          "description": "A free, unauthenticated `GET /v1/models` lists model IDs, context limits and public prices. Team pricing requires a key. Inference is billed separately.",
+          "auth": "No",
+          "https": true,
+          "endpoint": "",
+          "documentation_url": "https://infron.ai/docs/models-and-providers-apis/models-api/list-all-models-and-their-properties.md",
+          "link": "https://infron.ai/docs/models-and-providers-apis/models-api/list-all-models-and-their-properties.md"
         },
         {
           "name": "iotDpsClient",
