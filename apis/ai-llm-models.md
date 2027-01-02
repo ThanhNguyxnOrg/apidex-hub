@@ -63,6 +63,7 @@
 | **HOL Registry Broker** | Search and verify AI agents & MCP servers | 🔑 ApiKey | ✅ | [Link](https://hol.org/docs/registry-broker/) |
 | **Hugging Face** | Run inference on hundreds of thousands of open-source models (text, vision, audio) via the Inference API. | 🔑 ApiKey | ✅ | [Link](https://huggingface.co/docs/api-inference) |
 | **Hugging Face Inference** | Serverless inference API for thousands of open-source models on Hugging Face Hub. | 🔑 ApiKey | ✅ | [Link](https://huggingface.co/docs/api-inference/index) |
+| **Infron Model Catalog** | Look up model IDs, context limits and public prices with `GET /v1/models`. Catalog access is free. Inference requires a key and is billed separately. | No | ✅ | [Link](https://infron.ai/docs/models-and-providers-apis/models-api/list-all-models-and-their-properties.md) |
 | **iotDpsClient** | API for using the Azure IoT Hub Device Provisioning Service features. | 🔑 ApiKey | ✅ | [Link](https://raw.githubusercontent.com/Azure/azure-rest-api-specs/master/specification/deviceprovisioningservices/resource-manager/Microsoft.Devices/stable/2018-01-22/iotdps.json) |
 | **Jina AI** | Free AI API for embeddings, reranking, and text processing. | 🔑 ApiKey | ✅ | [Link](https://jina.ai) |
 | **LangSmith** | Observability, tracing and evaluation REST API for LLM apps. | 🔑 ApiKey | ✅ | [Link](https://docs.smith.langchain.com/) |
